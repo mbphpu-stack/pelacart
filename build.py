@@ -13,6 +13,8 @@ HEAD = ('<link rel="manifest" href="manifest.webmanifest">\n<link rel="apple-tou
         '<meta name="theme-color" content="#1d2d44">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="mobile-web-app-capable" content="yes">\n'
         '<meta name="apple-mobile-web-app-status-bar-style" content="default">\n<meta name="apple-mobile-web-app-title" content="پلاک">\n')
 SW = "<script>if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>\n"
+# رنگ نوار ساعت در صفحه‌ی ورود = پس‌زمینه‌ی همان صفحه
+TC = "<script>(function(){const s=()=>{const e=document.getElementById('lgx');if(!e)return;const c=getComputedStyle(e).backgroundColor;document.querySelectorAll('meta[name=theme-color]').forEach(m=>m.setAttribute('content',c));};s();try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',s);}catch(_){}})();</script>\n"
 
 shutil.rmtree(DIST, ignore_errors=True); DIST.mkdir(parents=True)
 for f in (ROOT / 'server').iterdir():
@@ -67,7 +69,7 @@ html,body{{height:100%;margin:0}}
 </head>
 <body>
 {lo}
-{SW}</body>
+{TC}{SW}</body>
 </html>
 """
 (DIST / 'login.html').write_text(page)

@@ -95,3 +95,8 @@ function hxBind(view){ view.querySelector('.scr').onclick=e=>{
   const a=e.target.closest('[data-a]'); if(a) return a.dataset.a==='nc'?startContract():startTx();
   const n=e.target.closest('[data-n]'); if(n) return go('contract',{n:n.dataset.n,b:'sum'});
   const g=e.target.closest('[data-g]'); if(g) return go('contracts',{f:g.dataset.g,m:'all'}); }; }
+
+// ---------- رنگ نوار ساعت گوشی = رنگ پس‌زمینه‌ی پنل (روز و شب) ----------
+(function(){ const sync=()=>{ const c=getComputedStyle(document.body).backgroundColor; document.querySelectorAll('meta[name=theme-color]').forEach(m=>m.setAttribute('content',c)); };
+  sync(); new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','class']});
+  try{ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',sync); }catch(_){} })();
