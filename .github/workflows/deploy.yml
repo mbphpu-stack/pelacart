@@ -1,13 +1,19 @@
 name: Deploy pelacart.app
 
-# Changes to the Pelak accounting panel go straight to the office's own host (pelacart.app), like mbplus.studio.
-# Needs three repository secrets (Settings → Secrets and variables → Actions):
-#   PELAK_FTP_SERVER, PELAK_FTP_USERNAME, PELAK_FTP_PASSWORD   (an FTP account made in pelacart.app's cPanel)
+# هر push به main: بسته‌ی سایت ساخته و از راه HTTPS به https://pelacart.app/deploy.php فرستاده می‌شود.
+# هیچ رمزی لازم نیست: GitHub برای هر اجرا یک توکن OIDC یک‌بارمصرف امضا می‌کند و deploy.php امضا،
+# ریپو (mbphpu-stack/pelacart) و شاخه (main) را بررسی می‌کند. config.php و install.php روی هاست دست نمی‌خورند.
 on:
   push:
     branches: [main]
     paths-ignore: ['README.md', 'artifact/**']
   workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency: { group: deploy, cancel-in-progress: false }
 
 jobs:
   deploy:
@@ -15,29 +21,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Check FTP secrets
-        id: s
-        env: { S: '${{ secrets.PELAK_FTP_SERVER }}' }
-        run: if [ -n "$S" ]; then echo "ok=1" >> "$GITHUB_OUTPUT"; else echo "::warning::PELAK_FTP_* secrets are not set yet; nothing uploaded."; fi
+      - name: GitHub signing keys
+        run: |
+          curl -sSf https://token.actions.githubusercontent.com/.well-known/jwks -o jwks.json
+          cat jwks.json; echo
 
       - name: Build package
-        if: steps.s.outputs.ok == '1'
-        run: |
-          python3 build.py
-          rm -f dist/pelacart/install.php      # the installer is uploaded by hand once, never by the robot
+        run: python3 build.py
 
-      - name: Upload to pelacart.app (FTP)
-        if: steps.s.outputs.ok == '1'
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.PELAK_FTP_SERVER }}
-          username: ${{ secrets.PELAK_FTP_USERNAME }}
-          password: ${{ secrets.PELAK_FTP_PASSWORD }}
-          local-dir: ./dist/pelacart/
-          server-dir: ./
-          dangerous-clean-slate: false
-          exclude: |
-            **/.git*
-            **/.git*/**
-            config.php
-            install.php
+      - name: Deploy over HTTPS
+        run: |
+          T=$(curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://pelacart.app" | python3 -c 'import sys,json;print(json.load(sys.stdin)["value"])')
+          echo "::add-mask::$T"
+          curl -sS --fail-with-body -m 300 -H "X-Deploy-Token: $T" -F "zip=@dist/pelacart.zip" https://pelacart.app/deploy.php
+          echo

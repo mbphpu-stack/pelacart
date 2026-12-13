@@ -72,6 +72,14 @@ html,body{{height:100%;margin:0}}
 """
 (DIST / 'login.html').write_text(page)
 
+# کلیدهای عمومی امضای GitHub برای deploy.php (در CI تازه گرفته می‌شود؛ وگرنه نسخه‌ی ثبت‌شده در ریپو)
+import json
+jw = ROOT / 'jwks.json'
+if jw.exists():
+    ks = {k['kid']: {'n': k['n'], 'e': k['e']} for k in json.loads(jw.read_text())['keys'] if k.get('kty') == 'RSA'}
+    (DIST / 'deploy_keys.php').write_text("<?php\n/* کلیدهای عمومی GitHub Actions OIDC (عمومی‌اند، رمز نیستند) */\nreturn " + json.dumps(ks).replace('{', '[').replace('}', ']').replace('":', '" =>') + ";\n")
+    shutil.copy(DIST / 'deploy_keys.php', ROOT / 'server' / 'deploy_keys.php')
+
 key = os.environ.get('PELAK_INSTALL_KEY') or (KEYF.read_text().strip() if KEYF.exists() else secrets.token_hex(4))
 KEYF.write_text(key)
 p = DIST / 'install.php'
