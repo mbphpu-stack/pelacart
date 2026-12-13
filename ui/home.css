@@ -65,3 +65,9 @@ html,body,button,input,select,textarea,#lgx,#printArea .pp{font-family:IRANSansX
 .hx-cta b{display:block;font-size:17px}.hx-cta small{color:#b9c5d6;font-size:12.5px}
 /* نوار پایین: دکمه‌ی + همیشه وسط */
 html[data-role=sec] #nav .fab{order:1}html[data-role=sec] #nav [data-v=contracts]{order:2}
+/* آیفون/اندروید (اپ نصب‌شده): نوار بالا زیر ساعت و نوار پایین بالای خط خانه کامل جا بگیرد */
+@media (max-width:899px){
+  #app{grid-template-rows:calc(var(--top) + env(safe-area-inset-top)) minmax(0,1fr) calc(var(--nav) + env(safe-area-inset-bottom))}
+  .top{background:var(--bg)}
+  .nav button{height:var(--nav)}
+}
