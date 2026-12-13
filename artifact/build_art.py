@@ -24,6 +24,7 @@ R('<a class="ib" href="?logout=1" title="خروج">','<a class="ib" href="#" id=
 R('<title>حسابداری پلاک</title>','<title>Pelacart.app</title>\n<meta name="claude:search" content="اپلیکیشن حسابداری مشاورین املاک پلاک (Pelacart): ورود، داشبورد مدیر کل با کمیسیون، سهم دفتر، تأیید تراکنش‌ها و عملکرد مدیران، و همه‌ی امکانات قراردادها، تراکنش‌ها، دفتر کل و مشاورین. داده‌ی بتا از Google Sheet. راست‌به‌چپ، سرمه‌ای و کرم.">')
 R('</head>','<style>\n'+(REPO/'ui/home.css').read_text()+'</style>\n<script>try{ if(sessionStorage.getItem("pelacart.s")) document.documentElement.classList.add("authed"); }catch(_){}</script>\n</head>')
 R('<div class="ttl"><b>حسابداری پلاک</b>','<div class="ttl"><b><span class="lf">مشاورین املاک </span>پلاک</b>')
+R('<body>\n<div id="app">','<body>\n'+(REPO/'ui/splash.html').read_text().replace('{{LOGO}}',logo).replace('/*GUARD*/',"if(!d.classList.contains('authed')){ s.remove(); return; }")+'\n<div id="app">')
 # 5) داشبورد خانه‌ی جدید + خروج
 i=s.rindex('</script>')
 s=s[:i]+'\n'+(REPO/'ui/home.js').read_text()+"\n$('#logoutBtn').onclick=e=>{ e.preventDefault(); if(W&&!confirmLeave()) return; try{ sessionStorage.removeItem('pelacart.s'); }catch(_){} location.reload(); };\n"+s[i:]

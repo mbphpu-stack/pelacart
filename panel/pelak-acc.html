@@ -418,13 +418,14 @@ html[data-role=sec] .tile[data-g=review],html[data-role=sec] .tile[data-g=today]
 /* iOS zooms into inputs under 16px — keep 16px on touch screens */
 @media (hover:none) and (pointer:coarse){ input,select,textarea,.fi,.srch input,.slot .fi,.wz-b.d1 .fi,.wz-b.d2 .fi,.slot .fi.am{font-size:16px!important} }
 </style>
+<script>try{ document.documentElement.dataset.theme=localStorage.getItem('pa_theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'); }catch(e){}</script>
 </head>
 <body>
 <div id="app">
   <header class="top">
     <button class="ib" id="backBtn" title="بازگشت" hidden><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
     <span class="logo" aria-hidden="true"></span>
-    <div class="ttl"><b>حسابداری پلاک</b><span class="sync" id="sync"><i></i><span>در حال اتصال…</span></span></div>
+    <div class="ttl"><b>حسابداری پلاک</b><span class="sync" id="sync"><i></i><span>در حال بارگذاری…</span></span></div>
     <span class="sp"></span>
     <div class="tact">
     <button class="ib" id="refresh" title="خواندن دوباره از شیت"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
@@ -593,10 +594,10 @@ const rosterMgrs=()=>[...rosterMap().keys()];
 function rosterKey(mg){ const k=mkey(mg); if(!k) return null; return [...rosterMap().keys()].find(x=>mkey(x)===k)||null; }
 const rosterCons=mg=>{ const k=rosterKey(mg); return k?rosterMap().get(k):[]; };
 const ROSTER={has:mg=>!!rosterKey(mg)};
-function ingest(r){ readRoster(r.tabs.m); SH={c:canonC(r.tabs.c),t:r.tabs.t}; AT=r.at; parse(); const t=new Date(AT).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'}); setSync(r.stale?'err':'on',r.stale?`نسخه‌ی ${t} — گوگل در دسترس نیست`:`متصل به شیت · ${t}`); badge(); }
+function ingest(r){ readRoster(r.tabs.m); SH={c:canonC(r.tabs.c),t:r.tabs.t}; AT=r.at; parse(); const t=new Date(AT).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'}); setSync(r.stale?'err':'on',r.stale?`نسخه‌ی ${t} — گوگل در دسترس نیست`:`به‌روز · ${t}`); badge(); }
 async function load(fresh){
   if(W) return;                                    // وسط ثبت/ویرایش، صفحه را عوض نکن
-  setSync('load','در حال خواندن شیت…');
+  setSync('load','در حال بارگذاری…');
   try{ const r=await api('GET',null,fresh); if(r.ok&&r.tabs){ ingest(r); draw(); } else setSync('err',r.error||'خواندن شیت ناموفق بود'); }
   catch(e){ setSync('err',e.login?'نشست تمام شده — دوباره وارد شوید':'ارتباط با سرور برقرار نشد'); if(!SH) draw(); }
 }
@@ -637,7 +638,7 @@ function draw(){
   document.querySelectorAll('#nav [data-v=team]').forEach(b=>b.classList.toggle('on',V.v==='team'||V.v==='person'));
   const view=$('#view');
   if(W){ W.render(); return; }
-  if(!SH){ view.innerHTML=`<div class="scr"><div class="blk fill"><div class="empty">${$('#sync').classList.contains('err')?esc($('#sync').textContent)+'<br><br><button class="btn sm" onclick="load(true)">دوباره امتحان کن</button>':'در حال خواندن شیت Mehr Invoice…'}</div></div></div>`; return; }
+  if(!SH){ view.innerHTML=`<div class="scr"><div class="blk fill"><div class="empty">${$('#sync').classList.contains('err')?esc($('#sync').textContent)+'<br><br><button class="btn sm" onclick="load(true)">دوباره امتحان کن</button>':'در حال بارگذاری…'}</div></div></div>`; return; }
   if(!roleView(V.v)){ V={v:'home'}; }
   ({users:vUsers,home:vHome,contracts:vContracts,contract:vContract,txs:vTxs,tx:vTx,review:vReview,team:vTeam,person:vPerson,ledger:vLedger}[V.v]||vHome)(view);
 }

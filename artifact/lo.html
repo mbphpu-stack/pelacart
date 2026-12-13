@@ -92,6 +92,11 @@ html.authed #lgx{display:none}
 #lgx .hintArrow.top svg{transform:rotate(180deg)}
 @keyframes bob{50%{translate:0 6px}}
 
+#lgx .leave .brand{transform:translateY(var(--dy,0px)) scale(1.65)!important;transition:transform .8s cubic-bezier(.65,0,.25,1)!important}
+#lgx .leave .word{opacity:0!important;transition:opacity .3s ease!important}
+#lgx .leave .card,#lgx .leave .foot{opacity:0!important;transform:translateY(24px)!important;transition:opacity .35s ease,transform .5s ease!important;pointer-events:none}
+#lgx .leave .brand::before{opacity:.75!important;transform:scale(1)!important;transition:opacity .7s ease .2s!important}
+#lgx .leave .mark{filter:drop-shadow(0 6px 16px color-mix(in srgb,var(--brand) 28%,transparent));transition:filter .6s}
 </style>
 <div id="lgx">
 <main class="stage" id="stage">
@@ -192,6 +197,14 @@ function intro(){
   $('#stage').addEventListener('pointerdown',fin,{once:true});
 }
 
+/* خروج از صفحه‌ی ورود: لوگو برمی‌گردد وسط صفحه و پنل از همان‌جا ادامه می‌دهد */
+function leave(then){
+  const box=$('#box'), br=$('#brand'); br.style.setProperty('--dy','0px');
+  const r=$('#mark').getBoundingClientRect(); br.style.setProperty('--dy',(innerHeight/2-(r.top+r.height/2))+'px');
+  document.activeElement&&document.activeElement.blur&&document.activeElement.blur();
+  box.classList.add('leave'); try{ sessionStorage.setItem('pelacart.enter','1'); }catch(_){}
+  setTimeout(then,matchMedia('(prefers-reduced-motion:reduce)').matches?0:850);
+}
 /* فرم ورود (نسخه‌ی آفلاین: بدون سرور) */
 $('#eye').onclick=()=>{ const p=$('#p'), on=p.type==='password'; p.type=on?'text':'password'; $('#eye').setAttribute('aria-label',on?'پنهان کردن رمز':'نمایش رمز'); $('#eye').style.color=on?'var(--brand)':''; };
 $('#f').addEventListener('submit',e=>{
@@ -204,7 +217,7 @@ $('#f').addEventListener('submit',e=>{
   setTimeout(()=>{ go.disabled=false; const a=LUSERS[u.toLowerCase()];
     if(!a){ er.textContent='نام کاربری یا رمز عبور اشتباه است.'; er.classList.add('on'); $('#p').select(); return; }
     try{ sessionStorage.setItem('pelacart.s',JSON.stringify({u,...a})); }catch(_){}
-    location.reload(); },600);
+    leave(()=>location.reload()); },350);
 });
 
 

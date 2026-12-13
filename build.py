@@ -30,8 +30,9 @@ def rep(s, a, b):
 s = (SITE / 'pelak-acc.html').read_text()
 s = rep(s, '<title>حسابداری پلاک</title>', '<title>حسابداری پلاک</title>\n' + HEAD)
 s = rep(s, '<meta name="theme-color" content="#1d2d44">', '<meta name="theme-color" content="#f3eee0">')
-s = rep(s, '</head>', "<script>try{var c=localStorage.getItem('pa_theme')==='dark'?'#0d1321':'#f3eee0';document.querySelectorAll('meta[name=theme-color]').forEach(function(m){m.removeAttribute('media');m.setAttribute('content',c);});}catch(e){}</script>\n</head>")
+s = rep(s, '</head>', "<script>try{var c=(localStorage.getItem('pa_theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))==='dark'?'#0d1321':'#f3eee0';document.querySelectorAll('meta[name=theme-color]').forEach(function(m){m.removeAttribute('media');m.setAttribute('content',c);});}catch(e){}</script>\n</head>")
 s = rep(s, '</head>', '<style>\n' + (ROOT / 'ui' / 'home.css').read_text() + '</style>\n</head>')
+s = rep(s, '<body>\n<div id="app">', '<body>\n' + (ROOT / 'ui' / 'splash.html').read_text().replace('/*GUARD*/', '').replace('{{LOGO}}', LOGO) + '\n<div id="app">')
 s = rep(s, '<div class="ttl"><b>حسابداری پلاک</b>', '<div class="ttl"><b><span class="lf">مشاورین املاک </span>پلاک</b>')
 i = s.rindex('</script>'); s = s[:i] + '\n' + (ROOT / 'ui' / 'home.js').read_text() + '\n' + s[i:]
 i = s.rindex('</body>'); s = s[:i] + SW + s[i:]
@@ -42,13 +43,14 @@ lo = (ROOT / 'artifact' / 'lo.html').read_text().replace('{{LOGO}}', LOGO)
 lo = rep(lo, '<form id="f" novalidate>', '<form id="f" method="post" novalidate>\n        <input type="hidden" name="csrf" value="{{CSRF}}">')
 lo = rep(lo, '<div class="err" id="err" role="alert"></div>', '<div class="err {{ERRCLS}}" id="err" role="alert">{{ERR}}</div>')
 lo = rep(lo, 'inputmode="email" required>', 'inputmode="email" required value="{{USERV}}">')
-a = lo.index("$('#f').addEventListener('submit',e=>{"); b = lo.index('});', lo.index('location.reload(); },600);')) + 3
+a = lo.index("$('#f').addEventListener('submit',e=>{"); b = lo.index('});', lo.index('leave(()=>location.reload()); },350);')) + 3
 lo = lo[:a] + """$('#f').addEventListener('submit',e=>{
   const u=$('#u').value.trim(), p=$('#p').value, er=$('#err');
   er.classList.remove('on'); void er.offsetWidth;
   const bad=!u?'نام کاربری را بنویسید.':!p?'رمز عبور را بنویسید.':'';
   if(bad){ e.preventDefault(); er.textContent=bad; er.classList.add('on'); (!u?$('#u'):$('#p')).focus(); return; }
-  $('#go').disabled=true;
+  e.preventDefault(); $('#go').disabled=true; const f=e.target;
+  leave(()=>HTMLFormElement.prototype.submit.call(f));
 });""" + lo[b:]
 lo = rep(lo, "const LUSERS={'ramin.hadi':{name:'رامین هادی',role:'admin'}};   // نسخه‌ی Claude: رمز بررسی نمی‌شود؛ روی سرور با هش رمز چک می‌شود", '')
 # بعد از خطای ورود، مستقیم فرم (بدون راهنما و انیمیشن)
