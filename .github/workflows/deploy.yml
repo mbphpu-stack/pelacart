@@ -8,6 +8,12 @@ on:
     branches: [main]
     paths-ignore: ['README.md', 'artifact/**']
   workflow_dispatch:
+    inputs:
+      task:
+        description: 'کار یک‌باره همراه ارسال'
+        type: choice
+        default: ''
+        options: ['', 'seed_demo', 'clear_demo']
 
 permissions:
   contents: read
@@ -33,5 +39,5 @@ jobs:
         run: |
           T=$(curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://pelacart.app" | python3 -c 'import sys,json;print(json.load(sys.stdin)["value"])')
           echo "::add-mask::$T"
-          curl -sS --fail-with-body -m 300 -H "X-Deploy-Token: $T" -F "zip=@dist/pelacart.zip" https://pelacart.app/deploy.php
+          curl -sS --fail-with-body -m 300 -H "X-Deploy-Token: $T" -F "zip=@dist/pelacart.zip" -F "task=${{ inputs.task }}" https://pelacart.app/deploy.php
           echo

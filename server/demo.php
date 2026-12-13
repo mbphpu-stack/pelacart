@@ -58,7 +58,7 @@ function demo_seed(PDO $db) {
       plk_save_row($db, 'c', $nextC++, array_map('strval', $r));
       if ($fskh) continue;
       // تراکنش‌ها
-      $n = 0; $tx = function ($kind, $from, $to, $amt, $d, $slot = '', $ben = '', $rev = 'ثبت شده', $by = 'داده‌ی آزمایشی') use ($db, $code, $seq, $TC, &$n, &$nextT) {
+      $n = 0; $tx = function ($kind, $from, $to, $amt, $d, $slot = '', $ben = '', $rev = 'ثبت شده', $by = 'Ramin.Hadi') use ($db, $code, $seq, $TC, &$n, &$nextT) {
         $v = array_fill(0, $TC, ''); $v[0] = $code . '-' . str_pad((string) ++$n, 2, '0', STR_PAD_LEFT); $v[1] = (string) $seq; $v[2] = $kind; $v[3] = $slot; $v[4] = $ben;
         $v[5] = $from; $v[6] = $to; $v[7] = (string) $amt; $v[9] = mt_rand(0, 1) ? 'واریز' : 'چک'; $v[10] = $d; $v[14] = $rev; $v[15] = $by; $v[19] = $code;
         plk_save_row($db, 't', $nextT++, $v); };
@@ -79,13 +79,12 @@ function demo_seed(PDO $db) {
   // مدیران و مشاورین
   $mc = plk_col_of($m, 'مدیر'); $cc = plk_col_of($m, 'مشاور'); $sc_ = plk_col_of($m, 'وضعیت'); $nc = plk_col_of($m, 'یادداشت');
   $have = []; for ($i = 1; $i < count($m); $i++) $have[plk_pkey($m[$i][$mc] ?? '') . '|' . plk_pkey($m[$i][$cc] ?? '')] = 1;
-  $nextM = count($m) + 1; $mrows = 0;
+  $nextM = count($m) + 1; $mrows = 0; $pairs = [];
   if ($mc >= 0 && $cc >= 0) foreach (DEMO_TEAMS as $mg => $cons) foreach ($cons as $cn) {
     if (isset($have[$mg . '|' . $cn])) continue;
-    $v = array_fill(0, max($mc, $cc, $sc_, $nc) + 1, ''); $v[$mc] = $mg; $v[$cc] = $cn; if ($sc_ >= 0) $v[$sc_] = 'فعال'; if ($nc >= 0) $v[$nc] = 'داده‌ی آزمایشی';
-    plk_save_row($db, 'm', $nextM++, $v); $mrows++;
+    $v = array_fill(0, max($mc, $cc, $sc_, $nc) + 1, ''); $v[$mc] = $mg; $v[$cc] = $cn; if ($sc_ >= 0) $v[$sc_] = 'فعال';     plk_save_row($db, 'm', $nextM++, $v); $mrows++; $pairs[] = $mg . '|' . $cn;
   }
-  plk_meta_set($db, 'demo', ['codes' => $codes, 'at' => date('c')]);
+  plk_meta_set($db, 'demo', ['codes' => $codes, 'roster' => $pairs, 'at' => date('c')]);
   return ['contracts' => count($codes), 'roster' => $mrows];
 }
 
@@ -100,27 +99,23 @@ function demo_clear(PDO $db) {
     foreach ($out as $i => $r) plk_save_row($db, $k, $i + 1, $r);
     return $gone; };
   $nc = $rewrite('c', fn($r) => !isset($codes[plk_norm($r[1] ?? '')]));
-  $nt = $rewrite('t', fn($r) => !isset($codes[plk_tx_code($r)]) && trim($r[PT_BY] ?? '') !== 'داده‌ی آزمایشی');
-  $m = plk_tab_rows($db, 'm'); $ncol = plk_col_of($m, 'یادداشت');
-  $nm = $ncol < 0 ? 0 : $rewrite('m', fn($r) => trim($r[$ncol] ?? '') !== 'داده‌ی آزمایشی');
+  $nt = $rewrite('t', fn($r) => !isset($codes[plk_tx_code($r)]));
+  $m = plk_tab_rows($db, 'm'); $mc = plk_col_of($m, 'مدیر'); $cc = plk_col_of($m, 'مشاور'); $pairs = array_flip($d['roster'] ?? []);
+  $nm = ($mc < 0 || $cc < 0) ? 0 : $rewrite('m', fn($r) => !isset($pairs[plk_pkey($r[$mc] ?? '') . '|' . plk_pkey($r[$cc] ?? '')]));
   $db->prepare('DELETE FROM pl_meta WHERE k = ?')->execute(['demo']);
   return ['contracts' => $nc, 'transactions' => $nt, 'roster' => $nm];
 }
 
-function demo_api() {
-  header('Content-Type: application/json; charset=utf-8'); header('Cache-Control: no-store');
-  $db = db(); $me = plk_me();
-  if ($me['role'] !== 'admin') { plk_json(['ok' => false, 'error' => 'فقط مدیر کل'], 403); return; }
-  if ($_SERVER['REQUEST_METHOD'] !== 'POST') { plk_json(['ok' => true] + demo_status($db)); return; }
-  $q = json_decode((string) file_get_contents('php://input'), true);
-  if (!is_array($q) || !hash_equals((string) ($_SESSION['csrf'] ?? ''), (string) ($_SERVER['HTTP_X_CSRF'] ?? ''))) { plk_json(['ok' => false, 'error' => 'صفحه منقضی شده؛ دوباره وارد شوید.'], 403); return; }
+/* اجرا فقط از deploy.php (ربات GitHub، با توکن امضاشده): task = seed_demo | clear_demo */
+function demo_task(string $task) {
+  $db = db();
   $got = (int) $db->query("SELECT GET_LOCK('pelak_write', 20)")->fetchColumn();
-  if ($got !== 1) { plk_json(['ok' => false, 'error' => 'سرور مشغول است']); return; }
+  if ($got !== 1) return ['ok' => false, 'error' => 'busy'];
   try {
     $db->beginTransaction();
-    $r = ($q['action'] ?? '') === 'clear' ? demo_clear($db) : demo_seed($db);
+    $r = $task === 'clear_demo' ? demo_clear($db) : demo_seed($db);
     $db->commit();
-    plk_json(['ok' => true, 'done' => $r] + demo_status($db));
-  } catch (Throwable $e) { if ($db->inTransaction()) $db->rollBack(); plk_json(['ok' => false, 'error' => $e->getMessage()]); }
+    return ['ok' => true, 'done' => $r] + demo_status($db);
+  } catch (Throwable $e) { if ($db->inTransaction()) $db->rollBack(); return ['ok' => false, 'error' => $e->getMessage()]; }
   finally { $db->query("SELECT RELEASE_LOCK('pelak_write')"); }
 }

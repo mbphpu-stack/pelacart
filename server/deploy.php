@@ -85,4 +85,7 @@ for ($i = 0; $i < $z->numFiles; $i++) {
 $z->close();
 flock($lk, LOCK_UN); fclose($lk);
 if (function_exists('opcache_reset')) @opcache_reset();
-dep_out(200, ['ok' => true, 'files' => $n, 'skipped' => $skipped, 'sha' => (string) ($c['sha'] ?? ''), 'at' => date('c')]);
+/* کار یک‌باره‌ی اختیاری همراه این ارسال (از دکمه‌ی Run workflow در GitHub) */
+$task = (string) ($_POST['task'] ?? ''); $taskOut = null;
+if (in_array($task, ['seed_demo', 'clear_demo'], true)) { require_once __DIR__ . '/lib.php'; require_once __DIR__ . '/demo.php'; $taskOut = demo_task($task); }
+dep_out(200, ['ok' => true, 'files' => $n, 'skipped' => $skipped, 'task' => $taskOut, 'sha' => (string) ($c['sha'] ?? ''), 'at' => date('c')]);
