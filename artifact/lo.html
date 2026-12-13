@@ -10,21 +10,31 @@ html.authed #lgx{display:none}
 <style>#lgx .stage{position:fixed;inset:0;display:grid;place-items:center;padding:max(24px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom));overflow:auto}
 #lgx .stage::before{content:"";position:fixed;inset:-20% -20% auto;height:70vh;background:radial-gradient(60% 60% at 50% 40%,color-mix(in srgb,var(--brand) 14%,transparent),transparent 70%);pointer-events:none}
 #lgx .box{position:relative;width:min(400px,100%);display:flex;flex-direction:column;align-items:center}
-#lgx .mark{color:var(--brand);width:132px;height:114px;transition:transform .9s cubic-bezier(.2,.8,.2,1),width .9s cubic-bezier(.2,.8,.2,1),height .9s cubic-bezier(.2,.8,.2,1),margin .9s}
+#lgx .brand{position:relative;display:flex;flex-direction:column;align-items:center;will-change:transform;transform-origin:50% 31px}
+#lgx .mark{position:relative;color:var(--brand);width:72px;height:62px}
+/* موشن شروع: لوگو وسط صفحه، بزرگ‌تر؛ بعد آرام سر جای خودش */
+#lgx .intro .brand{transform:translateY(var(--dy,0px)) scale(1.65)}
+#lgx .login .brand{transition:transform .95s cubic-bezier(.65,0,.25,1)}
+#lgx .brand::before{content:"";position:absolute;left:50%;top:31px;width:260px;height:260px;margin:-130px 0 0 -130px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--brand) 22%,transparent),transparent);opacity:0;transform:scale(.6);pointer-events:none;z-index:-1}
+#lgx .intro .brand::before{animation:halo 3s cubic-bezier(.3,0,.2,1) forwards}
+@keyframes halo{15%{opacity:.55;transform:scale(.9)}70%{opacity:1;transform:scale(1.05)}100%{opacity:.7;transform:scale(1)}}
+#lgx .login .brand::before{opacity:0;transition:opacity .8s}
+#lgx .intro .mark{animation:glow 1.1s ease 1.75s both}
+@keyframes glow{0%{filter:none}45%{filter:brightness(1.35) drop-shadow(0 0 14px color-mix(in srgb,var(--brand) 55%,transparent))}100%{filter:drop-shadow(0 6px 16px color-mix(in srgb,var(--brand) 25%,transparent))}}
+#lgx .mark::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.9) 48%,transparent 66%) no-repeat;background-size:260% 100%;background-position:130% 0;-webkit-mask:url(pelak-logo.svg) center/contain no-repeat;mask:url(pelak-logo.svg) center/contain no-repeat;opacity:0;pointer-events:none}
+#lgx .intro .mark::after{animation:shine 1s cubic-bezier(.4,0,.2,1) 1.9s both}
+@keyframes shine{0%{opacity:1;background-position:130% 0}85%{opacity:1}100%{opacity:0;background-position:-30% 0}}
 #lgx .lg{width:100%;height:100%;display:block;overflow:visible}
 #lgx .lg path{fill:currentColor;fill-opacity:0;stroke:currentColor;stroke-width:14;stroke-dasharray:1;stroke-dashoffset:1}
-#lgx .intro .lg path{animation:draw 1.3s cubic-bezier(.6,.1,.3,1) forwards,fillin .6s ease 1.05s forwards}
+#lgx .intro .lg path{animation:draw 1.45s cubic-bezier(.55,.05,.25,1) .15s both,fillin .7s ease 1.25s forwards}
 @keyframes draw{to{stroke-dashoffset:0}}
 @keyframes fillin{to{fill-opacity:1;stroke-width:0}}
 #lgx .done .lg path{fill-opacity:1;stroke-width:0;stroke-dashoffset:0}
-#lgx .word{margin-top:14px;text-align:center;opacity:0;transform:translateY(8px);transition:opacity .6s ease,transform .6s ease}
-#lgx .word b{display:block;font-size:26px;font-weight:800;line-height:1.3}
+#lgx .word{margin-top:10px;text-align:center;opacity:0;transform:translateY(6px);letter-spacing:.6px;transition:opacity .7s ease,transform .7s ease,letter-spacing .9s ease}
+#lgx .word b{display:block;font-size:21px;font-weight:800;line-height:1.3}
 #lgx .word span{color:var(--mut);font-size:15px;font-weight:500}
-#lgx .show .word{opacity:1;transform:none}
-#lgx .login .mark{width:72px;height:62px}
-#lgx .login .word{margin-top:10px}
-#lgx .login .word b{font-size:21px}
-#lgx .card{width:100%;margin-top:26px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:24px 20px 20px;box-shadow:0 24px 50px -30px rgba(13,19,33,.55);opacity:0;transform:translateY(18px);transition:opacity .55s ease,transform .55s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+#lgx .show .word{opacity:1;transform:none;letter-spacing:0}
+#lgx .card{width:100%;margin-top:26px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:24px 20px 20px;box-shadow:0 24px 50px -30px rgba(13,19,33,.55);opacity:0;transform:translateY(18px);transition:opacity .6s ease .35s,transform .7s cubic-bezier(.2,.8,.2,1) .35s;pointer-events:none}
 #lgx .login .card{opacity:1;transform:none;pointer-events:auto}
 #lgx .card h1{margin:0 0 2px;font-size:21px;font-weight:800}
 #lgx .card p.sub{margin:0 0 18px;color:var(--mut);font-size:14px}
@@ -47,7 +57,8 @@ html.authed #lgx{display:none}
 #lgx .err{display:none;background:color-mix(in srgb,var(--neg) 12%,transparent);color:var(--neg);border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:14px}
 #lgx .err.on{display:block;animation:shake .35s}
 @keyframes shake{25%{transform:translateX(6px)}75%{transform:translateX(-6px)}}
-#lgx .foot{display:block;margin:18px 0 0;text-align:center;color:var(--mut);font-size:12.5px;line-height:1.8}
+#lgx .intro .foot{opacity:0}
+#lgx .foot{transition:opacity .6s ease .5s;display:block;margin:18px 0 0;text-align:center;color:var(--mut);font-size:12.5px;line-height:1.8}
 #lgx .foot bdi{display:block;direction:ltr;opacity:.85}
 #lgx .ok{display:none;text-align:center;padding:8px 0}
 #lgx .ok svg{width:54px;height:54px;color:#2e7d4f}
@@ -85,8 +96,8 @@ html.authed #lgx{display:none}
 <div id="lgx">
 <main class="stage" id="stage">
   <div class="box" id="box">
-    <div class="mark" id="mark">{{LOGO}}</div>
-    <div class="word"><b>مشاورین املاک پلاک</b><span>پنل حسابداری</span></div>
+    <div class="brand" id="brand"><div class="mark" id="mark">{{LOGO}}</div>
+    <div class="word"><b>مشاورین املاک پلاک</b><span>پنل حسابداری</span></div></div>
 
     <section class="card" id="card" aria-label="ورود">
       <form id="f" novalidate>
@@ -171,11 +182,13 @@ addEventListener('keydown',e=>{ if(e.key==='Escape'&&!$('#a2').hidden) closeGuid
 /* انیمیشن لوگو، بعد فرم ورود */
 let introDone=false;
 function intro(){
-  const box=$('#box');
+  const box=$('#box'), br=$('#brand'), mk=$('#mark');
+  // فاصله‌ی لوگو تا وسط صفحه (لوگو از وسط شروع می‌کند و بعد سر جای خودش می‌رود)
+  const r=mk.getBoundingClientRect(); br.style.setProperty('--dy',(innerHeight/2-(r.top+r.height/2))+'px');
   box.classList.add('intro');
-  requestAnimationFrame(()=>box.classList.add('show'));
-  const fin=()=>{ if(introDone) return; introDone=true; box.classList.remove('intro'); box.classList.add('done','login'); setTimeout(()=>$('#u').focus({preventScroll:true}),550); };
-  setTimeout(fin,matchMedia('(prefers-reduced-motion:reduce)').matches?0:1900);
+  setTimeout(()=>box.classList.add('show'),2050);
+  const fin=()=>{ if(introDone) return; introDone=true; box.classList.add('show'); box.classList.remove('intro'); box.classList.add('done','login'); setTimeout(()=>$('#u').focus({preventScroll:true}),1000); };
+  setTimeout(fin,matchMedia('(prefers-reduced-motion:reduce)').matches?0:3000);
   $('#stage').addEventListener('pointerdown',fin,{once:true});
 }
 

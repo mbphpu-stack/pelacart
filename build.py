@@ -10,7 +10,7 @@ DIST = ROOT / 'dist' / 'pelacart'
 KEYF = ROOT / '.install_key'
 LOGO = (ROOT / 'artifact' / 'logo.svg.txt').read_text()
 HEAD = ('<link rel="manifest" href="manifest.webmanifest">\n<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">\n<link rel="icon" href="pelak-logo.svg">\n'
-        '<meta name="theme-color" content="#1d2d44">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="mobile-web-app-capable" content="yes">\n'
+        '<meta name="theme-color" content="#f0ebd8" media="(prefers-color-scheme: light)">\n<meta name="theme-color" content="#0d1321" media="(prefers-color-scheme: dark)">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="mobile-web-app-capable" content="yes">\n'
         '<meta name="apple-mobile-web-app-status-bar-style" content="default">\n<meta name="apple-mobile-web-app-title" content="پلاک">\n')
 SW = "<script>if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>\n"
 # رنگ نوار ساعت در صفحه‌ی ورود = پس‌زمینه‌ی همان صفحه
@@ -29,6 +29,8 @@ def rep(s, a, b):
 # --- پنل: ظاهر جدید + داشبورد خانه + PWA
 s = (SITE / 'pelak-acc.html').read_text()
 s = rep(s, '<title>حسابداری پلاک</title>', '<title>حسابداری پلاک</title>\n' + HEAD)
+s = rep(s, '<meta name="theme-color" content="#1d2d44">', '<meta name="theme-color" content="#f3eee0">')
+s = rep(s, '</head>', "<script>try{var c=localStorage.getItem('pa_theme')==='dark'?'#0d1321':'#f3eee0';document.querySelectorAll('meta[name=theme-color]').forEach(function(m){m.removeAttribute('media');m.setAttribute('content',c);});}catch(e){}</script>\n</head>")
 s = rep(s, '</head>', '<style>\n' + (ROOT / 'ui' / 'home.css').read_text() + '</style>\n</head>')
 s = rep(s, '<div class="ttl"><b>حسابداری پلاک</b>', '<div class="ttl"><b><span class="lf">مشاورین املاک </span>پلاک</b>')
 i = s.rindex('</script>'); s = s[:i] + '\n' + (ROOT / 'ui' / 'home.js').read_text() + '\n' + s[i:]
