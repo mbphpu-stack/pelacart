@@ -24,6 +24,7 @@ if (isset($_GET['api'])) {
   try {
     if ($_GET['api'] === 'pelak') plk_api();
     elseif ($_GET['api'] === 'pelak_people') plkp_api();
+    elseif ($_GET['api'] === 'demo') { require_once __DIR__ . '/demo.php'; demo_api(); }
     else { http_response_code(404); echo '{"ok":false}'; }
   } catch (Throwable $ex) {
     http_response_code(500); header('Content-Type: application/json; charset=utf-8');

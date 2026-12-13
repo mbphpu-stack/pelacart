@@ -39,8 +39,12 @@ function vHome(view){
       <section class="hx-blk"><div class="hx-bh"><h2>عملکرد مدیران</h2><small>کمیسیون ${pname}</small></div>
         <div class="hx-tm">${teams.map(t=>`<div><b>${esc(t.mg)}</b><small>${fa.format(t.n)} قرارداد · ${money(Math.round(t.tot))}</small><i><u style="width:${t.tot/tmx*100}%"></u></i></div>`).join('')||'<p class="hx-mut">در این دوره قراردادی نیست</p>'}</div></section>
     </div>
-  </div></div>`;
+  </div>
+  ${ROLE==='admin'&&ONSITE?`<section class="hx-blk hx-demo"><div class="hx-bh"><h2>داده‌ی آزمایشی</h2><small id="dmS">…</small></div><p class="hx-mut" style="margin:0 0 10px">برای کار روی ظاهر پنل: ۲۰ تا ۳۰ قرارداد ساختگی در هر کدام از ماه‌های مهر، آبان و آذر، با تراکنش‌ها و مشاورین. قبل از ورود اطلاعات واقعی پاکشان کنید.</p><div class="foot"><button class="btn sm" data-dm="seed">+ افزودن داده‌ی آزمایشی</button><button class="btn sm r" data-dm="clear">پاک کردن داده‌ی آزمایشی</button></div></section>`:''}
+  </div>`;
+  if(ROLE==='admin'&&ONSITE) demoStat();
   view.querySelector('.scr').onclick=async e=>{
+    const dm=e.target.closest('[data-dm]'); if(dm) return demoRun(dm.dataset.dm);
     const hp=e.target.closest('[data-hp]'); if(hp){ HPER=hp.dataset.hp; return draw(); }
     const hm=e.target.closest('[data-hm]'); if(hm) return go('contracts',{m:hm.dataset.hm});
     const ok=e.target.closest('[data-ok]'), no=e.target.closest('[data-no]');
@@ -49,4 +53,16 @@ function vHome(view){
     const n=e.target.closest('[data-n]'); if(n) return go('contract',{n:n.dataset.n,b:'sum'});
     const g=e.target.closest('[data-g]'); if(g){ const k=g.dataset.g; if(k==='review') return CAN.review?go('review'):null; return go('contracts',{f:k,m:'all'}); }
   };
+}
+
+async function demoStat(){ try{ const j=await (await fetch('./?api=demo',{credentials:'same-origin',cache:'no-store'})).json(); const el=$('#dmS'); if(el&&j.ok) el.textContent=j.on?`${fa.format(j.contracts)} قرارداد آزمایشی در سیستم`:'خاموش'; }catch(_){ } }
+async function demoRun(a){
+  if(a==='clear'&&!confirm('همه‌ی قراردادها، تراکنش‌ها و مشاورین آزمایشی پاک شوند؟ اطلاعات واقعی دست نمی‌خورد.')) return;
+  $('#busy').classList.add('on');
+  try{ const j=await (await fetch('./?api=demo',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json','X-CSRF':CSRF},body:JSON.stringify({action:a})})).json();
+    if(!j.ok) return toast(j.error||'انجام نشد',false);
+    toast(a==='clear'?`داده‌ی آزمایشی پاک شد (${fa.format(j.done.contracts)} قرارداد، ${fa.format(j.done.transactions)} تراکنش)`:`${fa.format(j.done.contracts)} قرارداد آزمایشی اضافه شد ✓`,true);
+    await load(true);
+  }catch(_){ toast('ارتباط با سرور برقرار نشد',false); }
+  finally{ $('#busy').classList.remove('on'); }
 }
