@@ -1,0 +1,57 @@
+/* ---------- Pelacart: ظاهر جدید ---------- */
+
+.ttl b{font-size:15.5px}
+.scr.hx{overflow:auto;display:block;padding-bottom:24px}
+.hx-hd{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:4px 2px 14px}
+.hx-hd h1{margin:0;font-size:clamp(23px,4vw,30px);line-height:1.2;font-weight:800}
+.hx-hd p{margin:4px 0 0;color:var(--muted);font-size:13.5px}
+.hx-seg{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:13px;padding:3px}
+.hx-seg button{padding:7px 13px;border-radius:10px;font-size:13px;font-weight:700;color:var(--muted)}
+.hx-seg button.on{background:var(--acc);color:var(--acc-t)}
+.hx-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+@media (min-width:900px){.hx-kpis{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}}
+.hx-kpi{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 16px;display:flex;flex-direction:column;gap:2px;text-align:right;color:var(--text)}
+.hx-kpi>span{color:var(--muted);font-size:12.5px;font-weight:600}
+.hx-kpi>b{font-size:clamp(21px,3vw,28px);font-weight:800;line-height:1.3}
+.hx-kpi>b small{font-size:12.5px;font-weight:600;color:var(--muted);margin-inline-start:4px}
+.hx-kpi>em{font-style:normal;font-size:12px;font-weight:700}
+.hx-kpi.hot{background:#1d2d44;border-color:#1d2d44;color:#f0ebd8}.hx-kpi.hot>span,.hx-kpi.hot>b small{color:#b9c5d6}
+.hx-up{color:#2e7d4f}.hx-dn{color:#c0392b}.hx-mut{color:var(--muted);font-style:normal;font-size:12.5px}
+.hx-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+@media (min-width:900px){.hx-grid{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}}
+.hx-col{display:grid;gap:14px;align-content:start}
+.hx-blk{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px 16px 10px}
+.hx-bh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.hx-bh h2{margin:0;font-size:16px;font-weight:800}.hx-bh small{color:var(--muted);font-size:12px}
+.hx-bars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-items:end;height:200px;padding-top:22px}
+.hx-bar{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:5px;padding:0}
+.hx-bar .st{width:100%;max-width:52px;display:flex;flex-direction:column-reverse;border-radius:10px 10px 4px 4px;overflow:hidden}
+.hx-bar .st i{display:block}
+.hx-bar .v{font-size:11.5px;font-weight:800;white-space:nowrap}
+.hx-bar small{color:var(--muted);font-size:12px;font-weight:600}
+.hx-bar.cur small{color:var(--text);font-weight:800}
+.hx-lg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0 6px;font-size:12px;color:var(--muted)}
+.hx-lg span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px;background:var(--c)}
+.hx-row{display:flex;align-items:center;gap:11px;padding:10px 0;border-top:1px solid var(--line);width:100%;text-align:right;color:var(--text)}
+.hx-row:first-child,.hx-bh+div>.hx-row:first-child{border-top:0}
+.hx-row .n{width:40px;height:40px;border-radius:12px;background:var(--card2);display:grid;place-items:center;font-weight:800;font-size:13px;flex:none;line-height:1.1}
+.hx-row .n i{display:block;font-style:normal;font-size:9.5px;color:var(--muted);font-weight:700}
+.hx-row .m{flex:1;line-height:1.45;text-align:right;color:inherit;min-width:0}
+.hx-row .m b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hx-row .m small{color:var(--muted);font-size:12px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hx-row .e{text-align:left;line-height:1.5;white-space:nowrap}.hx-row .e b{display:block;font-size:13.5px}
+.hx-row .qa{display:flex;gap:6px;flex:none}
+.hx-row .qa button{width:36px;height:36px;border-radius:11px;border:1px solid var(--line);display:grid;place-items:center;color:var(--text)}
+.hx-row .qa svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.hx-row .qa .y{background:#2e7d4f;border-color:#2e7d4f;color:#fff}
+.hx-tm{display:grid;gap:12px;padding-bottom:8px}
+.hx-tm>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;align-items:center}
+.hx-tm b{font-size:14px}.hx-tm small{color:var(--muted);font-size:12px}
+.hx-tm i{grid-column:1/-1;height:9px;border-radius:9px;background:var(--card2);overflow:hidden}.hx-tm u{display:block;height:100%;border-radius:9px;background:var(--acc)}
+@media (max-width:600px){.ttl .lf{display:none}}
+/* فونت IRANSansX (فایل‌ها از دفتر؛ لایسنس با خود دفتر) */
+@font-face{font-family:IRANSansX;src:url(assets/IRANSansX-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:IRANSansX;src:url(assets/IRANSansX-Medium.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:IRANSansX;src:url(assets/IRANSansX-DemiBold.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:IRANSansX;src:url(assets/IRANSansX-Bold.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:IRANSansX;src:url(assets/IRANSansX-ExtraBold.woff2) format("woff2");font-weight:800 900;font-display:swap}
+html,body,button,input,select,textarea,#lgx,#printArea .pp{font-family:IRANSansX,Vazirmatn,Tahoma,sans-serif!important}

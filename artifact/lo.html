@@ -1,0 +1,202 @@
+<style>
+#lgx{--bg:light-dark(#f0ebd8,#0d1321);--card:light-dark(#fffdf6,#17233a);--line:light-dark(#e2d9c0,#2a3c58);--ink:light-dark(#0d1321,#f0ebd8);--mut:light-dark(#5b6b80,#93a3ba);--brand:light-dark(#1d2d44,#c9d6e6);--on:light-dark(#f0ebd8,#0d1321);--deep:#1d2d44;--neg:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=dark] #lgx{--bg:#0d1321;--card:#17233a;--line:#2a3c58;--ink:#f0ebd8;--mut:#93a3ba;--brand:#c9d6e6;--on:#0d1321;--neg:#ff8a80}
+:root[data-theme=light] #lgx{--bg:#f0ebd8;--card:#fffdf6;--line:#e2d9c0;--ink:#0d1321;--mut:#5b6b80;--brand:#1d2d44;--on:#f0ebd8;--neg:#b3261e}
+#lgx{position:fixed;inset:0;z-index:60;background:var(--bg);color:var(--ink);font:16px/1.6 Vazirmatn,Tahoma,sans-serif}
+#lgx *{box-sizing:border-box}
+#lgx button,#lgx input{font:inherit;color:inherit}
+html.authed #lgx{display:none}
+</style>
+<style>#lgx .stage{position:fixed;inset:0;display:grid;place-items:center;padding:max(24px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom));overflow:auto}
+#lgx .stage::before{content:"";position:fixed;inset:-20% -20% auto;height:70vh;background:radial-gradient(60% 60% at 50% 40%,color-mix(in srgb,var(--brand) 14%,transparent),transparent 70%);pointer-events:none}
+#lgx .box{position:relative;width:min(400px,100%);display:flex;flex-direction:column;align-items:center}
+#lgx .mark{color:var(--brand);width:132px;height:114px;transition:transform .9s cubic-bezier(.2,.8,.2,1),width .9s cubic-bezier(.2,.8,.2,1),height .9s cubic-bezier(.2,.8,.2,1),margin .9s}
+#lgx .lg{width:100%;height:100%;display:block;overflow:visible}
+#lgx .lg path{fill:currentColor;fill-opacity:0;stroke:currentColor;stroke-width:14;stroke-dasharray:1;stroke-dashoffset:1}
+#lgx .intro .lg path{animation:draw 1.3s cubic-bezier(.6,.1,.3,1) forwards,fillin .6s ease 1.05s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes fillin{to{fill-opacity:1;stroke-width:0}}
+#lgx .done .lg path{fill-opacity:1;stroke-width:0;stroke-dashoffset:0}
+#lgx .word{margin-top:14px;text-align:center;opacity:0;transform:translateY(8px);transition:opacity .6s ease,transform .6s ease}
+#lgx .word b{display:block;font-size:26px;font-weight:800;line-height:1.3}
+#lgx .word span{color:var(--mut);font-size:15px;font-weight:500}
+#lgx .show .word{opacity:1;transform:none}
+#lgx .login .mark{width:72px;height:62px}
+#lgx .login .word{margin-top:10px}
+#lgx .login .word b{font-size:21px}
+#lgx .card{width:100%;margin-top:26px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:24px 20px 20px;box-shadow:0 24px 50px -30px rgba(13,19,33,.55);opacity:0;transform:translateY(18px);transition:opacity .55s ease,transform .55s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+#lgx .login .card{opacity:1;transform:none;pointer-events:auto}
+#lgx .card h1{margin:0 0 2px;font-size:21px;font-weight:800}
+#lgx .card p.sub{margin:0 0 18px;color:var(--mut);font-size:14px}
+#lgx .fl{display:block;margin-bottom:14px}
+#lgx .fl>span{display:block;font-size:13px;font-weight:700;color:var(--mut);margin-bottom:6px}
+#lgx .in{position:relative}
+#lgx .in input{width:100%;height:52px;border-radius:14px;border:1.5px solid var(--line);background:transparent;padding:0 16px;font-size:16px;direction:ltr;text-align:left;outline:none;transition:border-color .2s,box-shadow .2s}
+#lgx .in input:focus{border-color:var(--brand);box-shadow:0 0 0 4px color-mix(in srgb,var(--brand) 16%,transparent)}
+#lgx .in .eye{position:absolute;inset-block:0;right:6px;width:44px;border:0;background:none;color:var(--mut);cursor:pointer;display:grid;place-items:center}
+#lgx .in .eye svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+#lgx .pw input{padding-right:52px}
+#lgx .go{width:100%;height:54px;border:0;border-radius:15px;background:var(--brand);color:var(--on);font-size:16px;font-weight:800;cursor:pointer;margin-top:24px;display:grid;place-items:center;transition:transform .15s,opacity .2s}
+#lgx .go:active{transform:scale(.98)}
+#lgx .go:focus-visible,#lgx .eye:focus-visible{outline:3px solid color-mix(in srgb,var(--brand) 45%,transparent);outline-offset:2px}
+#lgx .go[disabled]{opacity:.7;cursor:wait}
+#lgx .go i{width:20px;height:20px;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;animation:spin .7s linear infinite;display:none}
+#lgx .go[disabled] i{display:block}
+#lgx .go[disabled] span{display:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+#lgx .err{display:none;background:color-mix(in srgb,var(--neg) 12%,transparent);color:var(--neg);border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:14px}
+#lgx .err.on{display:block;animation:shake .35s}
+@keyframes shake{25%{transform:translateX(6px)}75%{transform:translateX(-6px)}}
+#lgx .foot{display:block;margin:18px 0 0;text-align:center;color:var(--mut);font-size:12.5px;line-height:1.8}
+#lgx .foot bdi{display:block;direction:ltr;opacity:.85}
+#lgx .ok{display:none;text-align:center;padding:8px 0}
+#lgx .ok svg{width:54px;height:54px;color:#2e7d4f}
+#lgx .ok b{display:block;font-size:18px;margin-top:6px}
+#lgx .card.welcome form{display:none}
+#lgx .card.welcome .ok{display:block}
+#lgx .a2{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;background:var(--deep);color:#f0ebd8;padding:max(28px,env(safe-area-inset-top)) 22px max(22px,env(safe-area-inset-bottom));overflow:auto;transition:opacity .45s ease,transform .45s ease}
+#lgx .a2[hidden]{display:none}
+#lgx .a2.bye{opacity:0;transform:scale(1.03);pointer-events:none}
+#lgx .a2 .x{align-self:flex-end;width:44px;height:44px;border-radius:50%;border:0;background:rgba(240,235,216,.1);color:inherit;font-size:22px;cursor:pointer}
+#lgx .a2 .hero{flex:1;display:flex;flex-direction:column;justify-content:center;max-width:440px;width:100%;margin:0 auto}
+#lgx .app{width:86px;height:86px;border-radius:22px;background:#f0ebd8;color:#1d2d44;display:grid;place-items:center;box-shadow:0 18px 40px -16px rgba(0,0,0,.6);margin-bottom:22px}
+#lgx .app .lg{width:62px;height:54px}
+#lgx .app .lg path{fill-opacity:1;stroke-width:0;stroke-dashoffset:0}
+#lgx .a2 h2{margin:0;font-size:30px;line-height:1.2;font-weight:800}
+#lgx .a2 .lead{margin:10px 0 24px;color:#c9d2de;font-size:16px}
+#lgx .steps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+#lgx .steps li{display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:12px;background:rgba(240,235,216,.07);border:1px solid rgba(240,235,216,.12);border-radius:16px;padding:12px 14px;font-size:15.5px}
+#lgx .steps li>em{font-style:normal;width:32px;height:32px;border-radius:50%;background:#f0ebd8;color:#1d2d44;display:grid;place-items:center;font-weight:800;font-size:15px}
+#lgx .steps li b{font-weight:800}
+#lgx .ic{width:34px;height:34px;border-radius:9px;background:rgba(240,235,216,.14);display:grid;place-items:center}
+#lgx .ic svg{width:20px;height:20px;fill:none;stroke:#f0ebd8;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#lgx .why{margin:18px 0 0;color:#aab6c6;font-size:14px}
+#lgx .a2 .act{display:grid;gap:10px;margin-top:22px}
+#lgx .a2 .act button{height:54px;border-radius:15px;border:0;font-size:16px;font-weight:800;cursor:pointer}
+#lgx .a2 .pri{background:#f0ebd8;color:#1d2d44}
+#lgx .a2 .sec{background:transparent;color:#f0ebd8;border:1.5px solid rgba(240,235,216,.3)!important}
+#lgx .hintArrow{position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);color:#f0ebd8;opacity:.9;animation:bob 1.4s ease-in-out infinite;font-size:13px;text-align:center;pointer-events:none}
+#lgx .hintArrow svg{display:block;margin:0 auto;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#lgx .hintArrow.top{bottom:auto;top:max(8px,env(safe-area-inset-top));left:auto;right:14px;transform:none}
+#lgx .hintArrow.top svg{transform:rotate(180deg)}
+@keyframes bob{50%{translate:0 6px}}
+
+</style>
+<div id="lgx">
+<main class="stage" id="stage">
+  <div class="box" id="box">
+    <div class="mark" id="mark">{{LOGO}}</div>
+    <div class="word"><b>مشاورین املاک پلاک</b><span>پنل حسابداری</span></div>
+
+    <section class="card" id="card" aria-label="ورود">
+      <form id="f" novalidate>
+        <h1>ورود</h1>
+        <p class="sub">با نام کاربری و رمزی که مدیریت به شما داده وارد شوید.</p>
+        <div class="err" id="err" role="alert"></div>
+        <label class="fl"><span>نام کاربری</span>
+          <div class="in"><input id="u" name="u" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="email" required></div></label>
+        <label class="fl"><span>رمز عبور</span>
+          <div class="in pw"><input id="p" name="p" type="password" autocomplete="current-password" required>
+            <button type="button" class="eye" id="eye" aria-label="نمایش رمز"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></label>
+        <button class="go" id="go" type="submit"><span>ورود</span><i></i></button>
+      </form>
+      <div class="ok" id="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg><b id="okT">خوش آمدید</b><p class="sub">داشبورد در مرحله‌ی بعد ساخته می‌شود.</p><button class="go" id="out" type="button" style="margin-top:4px"><span>خروج</span></button></div>
+    </section>
+    <p class="foot">نسخه‌ی ۱.۰.۰<bdi>© 2026 Pelak. All rights reserved.</bdi></p>
+  </div>
+</main>
+
+
+<div class="a2" id="a2" hidden role="dialog" aria-modal="true" aria-labelledby="a2t">
+  <button class="x" id="a2x" aria-label="بستن">×</button>
+  <div class="hero">
+    <div class="app">{{LOGO}}</div>
+    <h2 id="a2t">پنل حسابداری پلاک را مثل یک اپ نصب کنید</h2>
+    <p class="lead" id="a2lead"></p>
+    <ol class="steps" id="a2steps"></ol>
+    <p class="why">بعد از نصب، آیکون پلاک روی صفحه‌ی گوشی می‌نشیند و پنل بدون نوار مرورگر و تمام‌صفحه باز می‌شود.</p>
+    <div class="act"><button class="pri" id="a2ok" type="button">متوجه شدم</button><button class="sec" id="a2later" type="button">بعداً، ادامه در مرورگر</button></div>
+  </div>
+  <div class="hintArrow" id="a2arrow"></div>
+</div>
+
+</div>
+<script>
+{
+const $=s=>document.querySelector('#lgx '+s)||document.querySelector(s);
+const LUSERS={'ramin.hadi':{name:'رامین هادی',role:'admin'}};   // نسخه‌ی Claude: رمز بررسی نمی‌شود؛ روی سرور با هش رمز چک می‌شود
+const store={get(k){try{return localStorage.getItem(k)}catch(_){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(_){}}};
+const ua=navigator.userAgent||'';
+const isIOS=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isAndroid=/Android/i.test(ua), isIPad=isIOS&&!/iPhone|iPod/.test(ua);
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const force=location.hash.slice(1);   // #ios یا #android برای پیش‌نمایش روی دسکتاپ
+const SEEN='pelacart.a2hs.v1';
+let deferred=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;const b=$('#a2ok');if(!$('#a2').hidden&&b)b.textContent='نصب اپ پلاک';});
+
+const ICON={
+  share:'<svg viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>',
+  add:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>',
+  dots:'<svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/></svg>',
+  phone:'<svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M11 18.5h2"/></svg>',
+  ok:'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
+};
+const GUIDE={
+  ios:{lead:'در آیفون این کار فقط در مرورگر Safari انجام می‌شود. سه قدم ساده:',arrow:'bottom',
+    steps:[['دکمه‌ی <b>اشتراک‌گذاری</b> را در نوار پایین Safari بزنید','share'],['کمی پایین بروید و <b><bdi>Add to Home Screen</bdi></b> را بزنید','add'],['بالای صفحه روی <b><bdi>Add</bdi></b> بزنید','ok']]},
+  android:{lead:'در Chrome اندروید، از منوی مرورگر این کار را انجام دهید:',arrow:'top',
+    steps:[['منوی <b>سه‌نقطه</b>ی بالای Chrome را باز کنید','dots'],['گزینه‌ی <b><bdi>Install app</bdi></b> یا <b><bdi>Add to Home screen</bdi></b> را بزنید','phone'],['در پنجره‌ی باز شده <b><bdi>Install</bdi></b> را تأیید کنید','ok']]}
+};
+
+function showGuide(kind){
+  const g=GUIDE[kind];
+  $('#a2lead').textContent=g.lead;
+  $('#a2steps').innerHTML=g.steps.map(([t,ic],i)=>`<li><em>${(i+1).toLocaleString('fa-IR')}</em><span>${t}</span><span class="ic">${ICON[ic]}</span></li>`).join('');
+  const top=g.arrow==='top'||(kind==='ios'&&isIPad);   // در آیپد دکمه‌ی اشتراک بالای صفحه است
+  $('#a2arrow').className='hintArrow'+(top?' top':'');
+  $('#a2arrow').innerHTML=top?'<svg viewBox="0 0 24 24"><path d="M12 4v16M6 14l6 6 6-6"/></svg>':'<svg viewBox="0 0 24 24"><path d="M12 4v16M6 14l6 6 6-6"/></svg>اینجا';
+  if(deferred) $('#a2ok').textContent='نصب اپ پلاک';
+  $('#a2').hidden=false;
+  setTimeout(()=>$('#a2ok').focus(),50);
+}
+async function closeGuide(){
+  if(deferred&&this&&this.id==='a2ok'){ try{deferred.prompt(); await deferred.userChoice;}catch(_){ } deferred=null; }
+  store.set(SEEN,'1');
+  const a=$('#a2'); a.classList.add('bye'); setTimeout(()=>{a.hidden=true;a.classList.remove('bye');intro();},450);
+}
+$('#a2x').onclick=closeGuide; $('#a2later').onclick=closeGuide; $('#a2ok').onclick=closeGuide;
+addEventListener('keydown',e=>{ if(e.key==='Escape'&&!$('#a2').hidden) closeGuide(); });
+
+/* انیمیشن لوگو، بعد فرم ورود */
+let introDone=false;
+function intro(){
+  const box=$('#box');
+  box.classList.add('intro');
+  requestAnimationFrame(()=>box.classList.add('show'));
+  const fin=()=>{ if(introDone) return; introDone=true; box.classList.remove('intro'); box.classList.add('done','login'); setTimeout(()=>$('#u').focus({preventScroll:true}),550); };
+  setTimeout(fin,matchMedia('(prefers-reduced-motion:reduce)').matches?0:1900);
+  $('#stage').addEventListener('pointerdown',fin,{once:true});
+}
+
+/* فرم ورود (نسخه‌ی آفلاین: بدون سرور) */
+$('#eye').onclick=()=>{ const p=$('#p'), on=p.type==='password'; p.type=on?'text':'password'; $('#eye').setAttribute('aria-label',on?'پنهان کردن رمز':'نمایش رمز'); $('#eye').style.color=on?'var(--brand)':''; };
+$('#f').addEventListener('submit',e=>{
+  e.preventDefault();
+  const u=$('#u').value.trim(), p=$('#p').value, er=$('#err');
+  er.classList.remove('on'); void er.offsetWidth;
+  const bad=!u?'نام کاربری را بنویسید.':p.length<4?'رمز عبور را بنویسید.':'';
+  if(bad){ er.textContent=bad; er.classList.add('on'); (!u?$('#u'):$('#p')).focus(); return; }
+  const go=$('#go'); go.disabled=true;   // نسخه‌ی آفلاین: رمز بررسی نمی‌شود؛ روی سرور با هش رمز چک می‌شود
+  setTimeout(()=>{ go.disabled=false; const a=LUSERS[u.toLowerCase()];
+    if(!a){ er.textContent='نام کاربری یا رمز عبور اشتباه است.'; er.classList.add('on'); $('#p').select(); return; }
+    try{ sessionStorage.setItem('pelacart.s',JSON.stringify({u,...a})); }catch(_){}
+    location.reload(); },600);
+});
+
+
+/* شروع: راهنمای نصب فقط برای موبایل، داخل مرورگر و بار اول */
+const kind=force==='ios'||force==='android'?force:(!standalone&&!store.get(SEEN)?(isIOS?'ios':isAndroid?'android':''):'');
+if(document.documentElement.classList.contains('authed')){} else if(kind) showGuide(kind); else intro();
+}
+</script>

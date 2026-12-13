@@ -1,0 +1,43 @@
+name: Deploy pelacart.app
+
+# Changes to the Pelak accounting panel go straight to the office's own host (pelacart.app), like mbplus.studio.
+# Needs three repository secrets (Settings → Secrets and variables → Actions):
+#   PELAK_FTP_SERVER, PELAK_FTP_USERNAME, PELAK_FTP_PASSWORD   (an FTP account made in pelacart.app's cPanel)
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['README.md', 'artifact/**']
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check FTP secrets
+        id: s
+        env: { S: '${{ secrets.PELAK_FTP_SERVER }}' }
+        run: if [ -n "$S" ]; then echo "ok=1" >> "$GITHUB_OUTPUT"; else echo "::warning::PELAK_FTP_* secrets are not set yet; nothing uploaded."; fi
+
+      - name: Build package
+        if: steps.s.outputs.ok == '1'
+        run: |
+          python3 build.py
+          rm -f dist/pelacart/install.php      # the installer is uploaded by hand once, never by the robot
+
+      - name: Upload to pelacart.app (FTP)
+        if: steps.s.outputs.ok == '1'
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.PELAK_FTP_SERVER }}
+          username: ${{ secrets.PELAK_FTP_USERNAME }}
+          password: ${{ secrets.PELAK_FTP_PASSWORD }}
+          local-dir: ./dist/pelacart/
+          server-dir: ./
+          dangerous-clean-slate: false
+          exclude: |
+            **/.git*
+            **/.git*/**
+            config.php
+            install.php

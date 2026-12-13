@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pelacart.app</title>
+<meta name="claude:search" content="صفحه‌ی ورود اپلیکیشن حسابداری Pelacart برای مشاورین املاک پلاک. در اولین بازدید از موبایل، راهنمای افزودن سایت به صفحه‌ی اصلی گوشی (اندروید یا آیفون) نشان داده می‌شود، بعد لوگو با انیمیشن ظاهر می‌شود و فرم ورود با نام کاربری و رمز می‌آید. رنگ‌ها سرمه‌ای و کرم، راست‌به‌چپ.">
+<meta name="theme-color" content="#1d2d44">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="پلاک">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f0ebd8,#0d1321);--card:light-dark(#fffdf6,#17233a);--line:light-dark(#e2d9c0,#2a3c58);--ink:light-dark(#0d1321,#f0ebd8);--mut:light-dark(#5b6b80,#93a3ba);--brand:light-dark(#1d2d44,#c9d6e6);--on:light-dark(#f0ebd8,#0d1321);--deep:#1d2d44;--neg:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Vazirmatn,Tahoma,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+/* ----- صحنه‌ی ورود ----- */
+.stage{position:fixed;inset:0;display:grid;place-items:center;padding:max(24px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom));overflow:auto}
+.stage::before{content:"";position:fixed;inset:-20% -20% auto;height:70vh;background:radial-gradient(60% 60% at 50% 40%,color-mix(in srgb,var(--brand) 14%,transparent),transparent 70%);pointer-events:none}
+.box{position:relative;width:min(400px,100%);display:flex;flex-direction:column;align-items:center}
+.mark{color:var(--brand);width:132px;height:114px;transition:transform .9s cubic-bezier(.2,.8,.2,1),width .9s cubic-bezier(.2,.8,.2,1),height .9s cubic-bezier(.2,.8,.2,1),margin .9s}
+.lg{width:100%;height:100%;display:block;overflow:visible}
+.lg path{fill:currentColor;fill-opacity:0;stroke:currentColor;stroke-width:14;stroke-dasharray:1;stroke-dashoffset:1}
+.intro .lg path{animation:draw 1.3s cubic-bezier(.6,.1,.3,1) forwards,fillin .6s ease 1.05s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes fillin{to{fill-opacity:1;stroke-width:0}}
+.done .lg path{fill-opacity:1;stroke-width:0;stroke-dashoffset:0}
+.word{margin-top:14px;text-align:center;opacity:0;transform:translateY(8px);transition:opacity .6s ease,transform .6s ease}
+.word b{display:block;font-size:26px;font-weight:800;line-height:1.3}
+.word span{color:var(--mut);font-size:15px;font-weight:500}
+.show .word{opacity:1;transform:none}
+.login .mark{width:72px;height:62px}
+.login .word{margin-top:10px}
+.login .word b{font-size:21px}
+</style>
+<main class="stage" id="stage">
+  <div class="box" id="box">
+    <div class="mark" id="mark">{{LOGO}}</div>
+    <div class="word"><b>مشاورین املاک پلاک</b><span>پنل حسابداری</span></div>
+
+<style>
+.card{width:100%;margin-top:26px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:24px 20px 20px;box-shadow:0 24px 50px -30px rgba(13,19,33,.55);opacity:0;transform:translateY(18px);transition:opacity .55s ease,transform .55s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.login .card{opacity:1;transform:none;pointer-events:auto}
+.card h1{margin:0 0 2px;font-size:21px;font-weight:800}
+.card p.sub{margin:0 0 18px;color:var(--mut);font-size:14px}
+.fl{display:block;margin-bottom:14px}
+.fl>span{display:block;font-size:13px;font-weight:700;color:var(--mut);margin-bottom:6px}
+.in{position:relative}
+.in input{width:100%;height:52px;border-radius:14px;border:1.5px solid var(--line);background:transparent;padding:0 16px;font-size:16px;direction:ltr;text-align:left;outline:none;transition:border-color .2s,box-shadow .2s}
+.in input:focus{border-color:var(--brand);box-shadow:0 0 0 4px color-mix(in srgb,var(--brand) 16%,transparent)}
+.in .eye{position:absolute;inset-block:0;right:6px;width:44px;border:0;background:none;color:var(--mut);cursor:pointer;display:grid;place-items:center}
+.in .eye svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.pw input{padding-right:52px}
+.go{width:100%;height:54px;border:0;border-radius:15px;background:var(--brand);color:var(--on);font-size:16px;font-weight:800;cursor:pointer;margin-top:24px;display:grid;place-items:center;transition:transform .15s,opacity .2s}
+.go:active{transform:scale(.98)}
+.go:focus-visible,.eye:focus-visible{outline:3px solid color-mix(in srgb,var(--brand) 45%,transparent);outline-offset:2px}
+.go[disabled]{opacity:.7;cursor:wait}
+.go i{width:20px;height:20px;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;animation:spin .7s linear infinite;display:none}
+.go[disabled] i{display:block}.go[disabled] span{display:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.err{display:none;background:color-mix(in srgb,var(--neg) 12%,transparent);color:var(--neg);border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:14px}
+.err.on{display:block;animation:shake .35s}
+@keyframes shake{25%{transform:translateX(6px)}75%{transform:translateX(-6px)}}
+.foot{margin:18px 0 0;text-align:center;color:var(--mut);font-size:12.5px;line-height:1.8}
+.foot bdi{display:block;direction:ltr;opacity:.85}
+.ok{display:none;text-align:center;padding:8px 0}
+.ok svg{width:54px;height:54px;color:#2e7d4f}
+.ok b{display:block;font-size:18px;margin-top:6px}
+.card.welcome form{display:none}.card.welcome .ok{display:block}
+</style>
+    <section class="card" id="card" aria-label="ورود">
+      <form id="f" novalidate>
+        <h1>ورود</h1>
+        <p class="sub">با نام کاربری و رمزی که مدیریت به شما داده وارد شوید.</p>
+        <div class="err" id="err" role="alert"></div>
+        <label class="fl"><span>نام کاربری</span>
+          <div class="in"><input id="u" name="u" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="email" required></div></label>
+        <label class="fl"><span>رمز عبور</span>
+          <div class="in pw"><input id="p" name="p" type="password" autocomplete="current-password" required>
+            <button type="button" class="eye" id="eye" aria-label="نمایش رمز"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></label>
+        <button class="go" id="go" type="submit"><span>ورود</span><i></i></button>
+      </form>
+      <div class="ok" id="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg><b id="okT">خوش آمدید</b><p class="sub">داشبورد در مرحله‌ی بعد ساخته می‌شود.</p><button class="go" id="out" type="button" style="margin-top:4px"><span>خروج</span></button></div>
+    </section>
+    <p class="foot">نسخه‌ی ۱.۰.۰<bdi>© 2026 Pelak. All rights reserved.</bdi></p>
+  </div>
+</main>
+
+
+<style>
+/* ===== اپ (بعد از ورود) ===== */
+#app{position:fixed;inset:0;display:none;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"tb" "v" "nv";background:var(--bg)}
+.tb{grid-area:tb}main.v{grid-area:v}.nv{grid-area:nv}
+body.in #app{display:grid}
+body.in .stage{display:none}
+.tb{display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:var(--card);border-bottom:1px solid var(--line)}
+.tb .lgw{width:38px;height:33px;color:var(--brand);flex:none}
+.tb .lgw .lg path{fill-opacity:1;stroke-width:0;stroke-dashoffset:0}
+.tb .t{flex:1;line-height:1.3}
+.tb .t b{display:block;font-size:15.5px;font-weight:800}
+.tb .t small{color:var(--mut);font-size:12.5px}
+.ib{width:42px;height:42px;border-radius:13px;border:1px solid var(--line);background:transparent;display:grid;place-items:center;cursor:pointer;color:var(--ink);position:relative}
+.ib svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ib .dot{position:absolute;top:-6px;left:-6px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--neg);color:#fff;font-size:10.5px;font-weight:800;display:grid;place-items:center;font-style:normal}
+.who{display:flex;align-items:center;gap:9px;padding:4px 4px 4px 12px;border-radius:14px;border:1px solid var(--line);background:transparent;cursor:pointer;color:var(--ink)}
+.who i{width:34px;height:34px;border-radius:11px;background:var(--brand);color:var(--on);display:grid;place-items:center;font-style:normal;font-weight:800;font-size:14px}
+.who span{line-height:1.25;text-align:right}
+@media (max-width:600px){.who span{display:none}.who{padding:4px}.tb .t b{font-size:14.5px}}.who b{display:block;font-size:13.5px}.who small{color:var(--mut);font-size:11.5px}
+main.v{overflow:auto;padding:18px 16px calc(24px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+.wrap{max-width:1240px;margin:0 auto}
+/* ناوبری */
+.nv{display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.nv button{border:0;background:none;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 2px 8px;font-size:11.5px;font-weight:700;cursor:pointer;position:relative}
+.nv button svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nv button.on{color:var(--brand)}
+.nv .fab{align-self:center;justify-self:center;width:54px;height:54px;border-radius:18px;background:var(--brand);color:var(--on);margin-top:-22px;box-shadow:0 12px 24px -10px rgba(13,19,33,.6);padding:0;justify-content:center}
+.nv .fab svg{width:26px;height:26px;stroke-width:2.2}
+.nv .side{display:none}
+@media (min-width:900px){
+  #app{grid-template-columns:250px 1fr;grid-template-rows:auto 1fr;grid-template-areas:"tb tb" "nv v"}
+  .tb{grid-area:tb}main.v{grid-area:v;padding:26px 30px 40px}
+  .nv{grid-area:nv;display:flex;flex-direction:column;gap:3px;border-top:0;border-left:1px solid var(--line);padding:16px 12px}
+  .nv button{flex-direction:row;gap:12px;padding:11px 14px;border-radius:13px;font-size:14.5px}
+  .nv button.on{background:color-mix(in srgb,var(--brand) 10%,transparent)}
+  .nv .fab{order:-1;width:100%;height:50px;margin:0 0 12px;border-radius:15px;flex-direction:row;justify-content:center;gap:8px}
+  .nv .fab::after{content:"ثبت جدید";font-size:15px}
+  .nv .side{display:flex}.nv .mob{display:none}
+}
+.nv .cnt{font-style:normal;background:var(--neg);color:#fff;border-radius:9px;font-size:10.5px;padding:0 6px;line-height:17px;position:absolute;top:5px;left:calc(50% - 22px)}
+@media (min-width:900px){.nv .cnt{position:static;margin-inline-start:auto}}
+/* بلوک‌ها */
+.hd{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.hd h1{margin:0;font-size:clamp(24px,4vw,32px);line-height:1.15;font-weight:800}
+.hd p{margin:4px 0 0;color:var(--mut);font-size:14.5px}
+.seg{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:13px;padding:3px}
+.seg button{border:0;background:none;padding:7px 13px;border-radius:10px;font-size:13.5px;font-weight:700;color:var(--mut);cursor:pointer}
+.seg button.on{background:var(--brand);color:var(--on)}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+@media (min-width:900px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:15px 16px;display:flex;flex-direction:column;gap:2px}
+.kpi span{color:var(--mut);font-size:13px;font-weight:600}
+.kpi b{font-size:clamp(22px,3vw,30px);font-weight:800;line-height:1.25}
+.kpi b small{font-size:13px;font-weight:600;color:var(--mut);margin-inline-start:4px}
+.kpi em{font-style:normal;font-size:12.5px;font-weight:700}
+.up{color:#2e7d4f}.dn{color:var(--neg)}
+.kpi.hot{background:var(--deep);color:#f0ebd8;border-color:var(--deep)}.kpi.hot span,.kpi.hot b small{color:#b9c5d6}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+@media (min-width:900px){.grid{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}}
+.blk{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px}
+.blk h2{margin:0;font-size:17px;font-weight:800}
+.blk .bh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.blk .bh small{color:var(--mut);font-size:12.5px}
+.lnk{border:0;background:none;color:var(--brand);font-weight:700;font-size:13.5px;cursor:pointer;padding:6px}
+/* نمودار ماهانه */
+.bars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;align-items:end;height:210px;padding-top:24px}
+.bar{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px}
+.bar .st{width:100%;max-width:54px;display:flex;flex-direction:column-reverse;border-radius:10px 10px 4px 4px;overflow:hidden;position:relative}
+.bar .st i{display:block}
+.bar .v{font-size:12px;font-weight:800;white-space:nowrap}
+.bar small{color:var(--mut);font-size:12px;font-weight:600}
+.bar.cur small{color:var(--ink);font-weight:800}
+.lg2{display:flex;gap:16px;margin-top:12px;font-size:12.5px;color:var(--mut)}.lg2 span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px;background:var(--c)}
+/* فهرست‌ها */
+.rows{display:flex;flex-direction:column}
+.row{display:flex;align-items:center;gap:12px;padding:11px 2px;border-top:1px solid var(--line);background:none;border-inline:0;border-bottom:0;width:100%;text-align:right;cursor:pointer;color:var(--ink)}
+.row:first-child{border-top:0}
+.row .n{width:40px;height:40px;border-radius:12px;background:color-mix(in srgb,var(--brand) 10%,transparent);display:grid;place-items:center;font-weight:800;font-size:14px;flex:none;color:var(--brand)}
+.row .m{flex:1;line-height:1.4}.row .m b{display:block;font-size:14.5px}.row .m small{color:var(--mut);font-size:12.5px}
+.row .e{text-align:left;line-height:1.4;white-space:nowrap}.row .e b{display:block;font-size:14px}
+.chip{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px;background:color-mix(in srgb,var(--mut) 14%,transparent);color:var(--mut)}
+.chip.pos{background:color-mix(in srgb,#2e7d4f 14%,transparent);color:#2e7d4f}.chip.amb{background:color-mix(in srgb,#b7791f 16%,transparent);color:#a0661a}.chip.neg{background:color-mix(in srgb,var(--neg) 13%,transparent);color:var(--neg)}
+.qa{display:flex;gap:6px}
+.qa button{width:36px;height:36px;border-radius:11px;border:1px solid var(--line);background:transparent;cursor:pointer;display:grid;place-items:center;color:var(--ink)}
+.qa button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.qa .y{background:#2e7d4f;border-color:#2e7d4f;color:#fff}
+/* تیم‌ها */
+.tm{display:grid;gap:12px}
+.tm .r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center}
+.tm .r b{font-size:14.5px}.tm .r small{color:var(--mut);font-size:12px}
+.tm .r .tr{grid-column:1/-1;height:9px;border-radius:9px;background:color-mix(in srgb,var(--brand) 9%,transparent);overflow:hidden}
+.tm .r .tr i{display:block;height:100%;border-radius:9px;background:var(--brand)}
+.sample{margin:16px 0 0;color:var(--mut);font-size:12.5px;text-align:center}
+.soon{text-align:center;padding:60px 20px;color:var(--mut)}
+.soon b{display:block;color:var(--ink);font-size:20px;margin-bottom:6px}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--deep);color:#f0ebd8;padding:11px 18px;border-radius:14px;font-size:14px;font-weight:600;opacity:0;transition:.25s;pointer-events:none;z-index:9;max-width:calc(100% - 32px)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.menu{position:fixed;inset:0;z-index:8;display:none}.menu.on{display:block}
+.menu .bg{position:absolute;inset:0;background:rgba(13,19,33,.35)}
+.menu .pn{position:absolute;top:calc(64px + env(safe-area-inset-top));left:14px;width:min(280px,calc(100% - 28px));background:var(--card);border:1px solid var(--line);border-radius:18px;padding:8px;box-shadow:0 24px 50px -20px rgba(13,19,33,.5)}
+.menu .pn button{width:100%;text-align:right;border:0;background:none;padding:12px;border-radius:12px;font-size:14.5px;font-weight:600;cursor:pointer;color:var(--ink)}
+.menu .pn button:hover{background:color-mix(in srgb,var(--brand) 8%,transparent)}
+.menu .pn .x{color:var(--neg)}
+.menu .pn .h{padding:10px 12px 12px;border-bottom:1px solid var(--line);margin-bottom:6px;line-height:1.5}.menu .pn .h small{color:var(--mut)}
+</style>
+<div id="app">
+  <header class="tb">
+    <span class="lgw">{{LOGO}}</span>
+    <div class="t"><b>مشاورین املاک پلاک</b><small id="tbSub">پنل حسابداری</small></div>
+    <button class="ib" id="bell" aria-label="منتظر تأیید"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg><em class="dot" id="bellN" hidden></em></button>
+    <button class="who" id="who"><i id="whoI"></i><span><b id="whoN"></b><small id="whoR"></small></span></button>
+  </header>
+  <nav class="nv" id="nv"></nav>
+  <main class="v" id="v"></main>
+</div>
+<div class="menu" id="menu"><div class="bg"></div><div class="pn"><div class="h"><b id="mN"></b><br><small id="mR"></small></div><button data-m="approvals">تأیید تراکنش‌ها</button><button data-m="reports">گزارش‌ها</button><button data-m="users">کاربران و دسترسی‌ها</button><button data-m="settings">تنظیمات</button><button class="x" data-m="out">خروج از حساب</button></div></div>
+<div class="toast" id="toast"></div>
+
+<style>
+/* ----- راهنمای نصب روی صفحه‌ی اصلی (فقط بار اول، موبایل، داخل مرورگر) ----- */
+.a2{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;background:var(--deep);color:#f0ebd8;padding:max(28px,env(safe-area-inset-top)) 22px max(22px,env(safe-area-inset-bottom));overflow:auto;transition:opacity .45s ease,transform .45s ease}
+.a2[hidden]{display:none}
+.a2.bye{opacity:0;transform:scale(1.03);pointer-events:none}
+.a2 .x{align-self:flex-end;width:44px;height:44px;border-radius:50%;border:0;background:rgba(240,235,216,.1);color:inherit;font-size:22px;cursor:pointer}
+.a2 .hero{flex:1;display:flex;flex-direction:column;justify-content:center;max-width:440px;width:100%;margin:0 auto}
+.app{width:86px;height:86px;border-radius:22px;background:#f0ebd8;color:#1d2d44;display:grid;place-items:center;box-shadow:0 18px 40px -16px rgba(0,0,0,.6);margin-bottom:22px}
+.app .lg{width:62px;height:54px}.app .lg path{fill-opacity:1;stroke-width:0;stroke-dashoffset:0}
+.a2 h2{margin:0;font-size:30px;line-height:1.2;font-weight:800}
+.a2 .lead{margin:10px 0 24px;color:#c9d2de;font-size:16px}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.steps li{display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:12px;background:rgba(240,235,216,.07);border:1px solid rgba(240,235,216,.12);border-radius:16px;padding:12px 14px;font-size:15.5px}
+.steps li>em{font-style:normal;width:32px;height:32px;border-radius:50%;background:#f0ebd8;color:#1d2d44;display:grid;place-items:center;font-weight:800;font-size:15px}
+.steps li b{font-weight:800}
+.ic{width:34px;height:34px;border-radius:9px;background:rgba(240,235,216,.14);display:grid;place-items:center}
+.ic svg{width:20px;height:20px;fill:none;stroke:#f0ebd8;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.why{margin:18px 0 0;color:#aab6c6;font-size:14px}
+.a2 .act{display:grid;gap:10px;margin-top:22px}
+.a2 .act button{height:54px;border-radius:15px;border:0;font-size:16px;font-weight:800;cursor:pointer}
+.a2 .pri{background:#f0ebd8;color:#1d2d44}
+.a2 .sec{background:transparent;color:#f0ebd8;border:1.5px solid rgba(240,235,216,.3)!important}
+.hintArrow{position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);color:#f0ebd8;opacity:.9;animation:bob 1.4s ease-in-out infinite;font-size:13px;text-align:center;pointer-events:none}
+.hintArrow svg{display:block;margin:0 auto;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.hintArrow.top{bottom:auto;top:max(8px,env(safe-area-inset-top));left:auto;right:14px;transform:none}
+.hintArrow.top svg{transform:rotate(180deg)}
+@keyframes bob{50%{translate:0 6px}}
+</style>
+<div class="a2" id="a2" hidden role="dialog" aria-modal="true" aria-labelledby="a2t">
+  <button class="x" id="a2x" aria-label="بستن">×</button>
+  <div class="hero">
+    <div class="app">{{LOGO}}</div>
+    <h2 id="a2t">پنل حسابداری پلاک را مثل یک اپ نصب کنید</h2>
+    <p class="lead" id="a2lead"></p>
+    <ol class="steps" id="a2steps"></ol>
+    <p class="why">بعد از نصب، آیکون پلاک روی صفحه‌ی گوشی می‌نشیند و پنل بدون نوار مرورگر و تمام‌صفحه باز می‌شود.</p>
+    <div class="act"><button class="pri" id="a2ok" type="button">متوجه شدم</button><button class="sec" id="a2later" type="button">بعداً، ادامه در مرورگر</button></div>
+  </div>
+  <div class="hintArrow" id="a2arrow"></div>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const store={get(k){try{return localStorage.getItem(k)}catch(_){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(_){}}};
+const ua=navigator.userAgent||'';
+const isIOS=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isAndroid=/Android/i.test(ua), isIPad=isIOS&&!/iPhone|iPod/.test(ua);
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const force=location.hash.slice(1);   // #ios یا #android برای پیش‌نمایش روی دسکتاپ
+const SEEN='pelacart.a2hs.v1';
+let deferred=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;const b=$('#a2ok');if(!$('#a2').hidden&&b)b.textContent='نصب اپ پلاک';});
+
+const ICON={
+  share:'<svg viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>',
+  add:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>',
+  dots:'<svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/></svg>',
+  phone:'<svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M11 18.5h2"/></svg>',
+  ok:'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
+};
+const GUIDE={
+  ios:{lead:'در آیفون این کار فقط در مرورگر Safari انجام می‌شود. سه قدم ساده:',arrow:'bottom',
+    steps:[['دکمه‌ی <b>اشتراک‌گذاری</b> را در نوار پایین Safari بزنید','share'],['کمی پایین بروید و <b><bdi>Add to Home Screen</bdi></b> را بزنید','add'],['بالای صفحه روی <b><bdi>Add</bdi></b> بزنید','ok']]},
+  android:{lead:'در Chrome اندروید، از منوی مرورگر این کار را انجام دهید:',arrow:'top',
+    steps:[['منوی <b>سه‌نقطه</b>ی بالای Chrome را باز کنید','dots'],['گزینه‌ی <b><bdi>Install app</bdi></b> یا <b><bdi>Add to Home screen</bdi></b> را بزنید','phone'],['در پنجره‌ی باز شده <b><bdi>Install</bdi></b> را تأیید کنید','ok']]}
+};
+
+function showGuide(kind){
+  const g=GUIDE[kind];
+  $('#a2lead').textContent=g.lead;
+  $('#a2steps').innerHTML=g.steps.map(([t,ic],i)=>`<li><em>${(i+1).toLocaleString('fa-IR')}</em><span>${t}</span><span class="ic">${ICON[ic]}</span></li>`).join('');
+  const top=g.arrow==='top'||(kind==='ios'&&isIPad);   // در آیپد دکمه‌ی اشتراک بالای صفحه است
+  $('#a2arrow').className='hintArrow'+(top?' top':'');
+  $('#a2arrow').innerHTML=top?'<svg viewBox="0 0 24 24"><path d="M12 4v16M6 14l6 6 6-6"/></svg>':'<svg viewBox="0 0 24 24"><path d="M12 4v16M6 14l6 6 6-6"/></svg>اینجا';
+  if(deferred) $('#a2ok').textContent='نصب اپ پلاک';
+  $('#a2').hidden=false;
+  setTimeout(()=>$('#a2ok').focus(),50);
+}
+async function closeGuide(){
+  if(deferred&&this&&this.id==='a2ok'){ try{deferred.prompt(); await deferred.userChoice;}catch(_){ } deferred=null; }
+  store.set(SEEN,'1');
+  const a=$('#a2'); a.classList.add('bye'); setTimeout(()=>{a.hidden=true;a.classList.remove('bye');intro();},450);
+}
+$('#a2x').onclick=closeGuide; $('#a2later').onclick=closeGuide; $('#a2ok').onclick=closeGuide;
+addEventListener('keydown',e=>{ if(e.key==='Escape'&&!$('#a2').hidden) closeGuide(); });
+
+/* انیمیشن لوگو، بعد فرم ورود */
+let introDone=false;
+function intro(){
+  const box=$('#box');
+  box.classList.add('intro');
+  requestAnimationFrame(()=>box.classList.add('show'));
+  const fin=()=>{ if(introDone) return; introDone=true; box.classList.remove('intro'); box.classList.add('done','login'); setTimeout(()=>$('#u').focus({preventScroll:true}),550); };
+  setTimeout(fin,matchMedia('(prefers-reduced-motion:reduce)').matches?0:1900);
+  $('#stage').addEventListener('pointerdown',fin,{once:true});
+}
+
+/* فرم ورود (نسخه‌ی آفلاین: بدون سرور) */
+$('#eye').onclick=()=>{ const p=$('#p'), on=p.type==='password'; p.type=on?'text':'password'; $('#eye').setAttribute('aria-label',on?'پنهان کردن رمز':'نمایش رمز'); $('#eye').style.color=on?'var(--brand)':''; };
+$('#f').addEventListener('submit',e=>{
+  e.preventDefault();
+  const u=$('#u').value.trim(), p=$('#p').value, er=$('#err');
+  er.classList.remove('on'); void er.offsetWidth;
+  const bad=!u?'نام کاربری را بنویسید.':p.length<4?'رمز عبور را بنویسید.':'';
+  if(bad){ er.textContent=bad; er.classList.add('on'); (!u?$('#u'):$('#p')).focus(); return; }
+  const go=$('#go'); go.disabled=true;   // نسخه‌ی آفلاین: رمز بررسی نمی‌شود؛ روی سرور با هش رمز چک می‌شود
+  setTimeout(()=>{ go.disabled=false; const a=USERS[u.toLowerCase()];
+    if(!a){ er.textContent='نام کاربری یا رمز عبور اشتباه است.'; er.classList.add('on'); $('#p').select(); return; }
+    enter({u,...a}); },700);
+});
+
+
+/* ================= اپ: داده‌ی نمونه (نسخه‌ی آفلاین) ================= */
+const fa=new Intl.NumberFormat('fa-IR'), fa1=new Intl.NumberFormat('fa-IR',{maximumFractionDigits:1});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toman=n=>{ const a=Math.abs(n); return a>=1e9?fa1.format(n/1e9)+' میلیارد':a>=1e6?fa1.format(n/1e6)+' میلیون':fa.format(n); };
+const MONTHS=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+const TODAY={y:1405,m:9,d:22}, WD='یکشنبه';
+const USERS={'ramin.hadi':{name:'رامین هادی',role:'admin'}};
+const ROLE_FA={admin:'مدیر کل',acc:'حسابداری',sec:'منشی',manager:'مدیر',consultant:'مشاور'};
+
+let seed=7; const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647, pick=a=>a[Math.floor(rnd()*a.length)];
+const TEAMS={'نادری':['تبریزی','نیکنام','شیردوست','قربانی'],'سهیل مرادی':['مقدم','محبی','شرفی'],'کبیری':['زارعی','حیدرپور','مهران'],'ابراهیم‌پور':['لطفی','صادقی','رحمانی','کاظمی'],'غلامی':['احمدی','فراهانی','نوری']};
+const PEOPLE=['مرتضوی','صالحی','حبیبی‌نژاد','لشگری','رضایی','کریمی','جعفری','موسوی','حسینی','اکبری','یزدانی','نجفی','طاهری','بهرامی','سلیمانی','عباسی','امیری','رستمی','شریفی','وحیدی'];
+const C=[], T=[];
+for(let m=4;m<=9;m++){
+  const cnt=m===9?9:8+Math.floor(rnd()*7);
+  for(let i=1;i<=cnt;i++){
+    const d=m===9?Math.min(21,1+Math.floor(rnd()*21)):1+Math.floor(rnd()*30), rent=rnd()<.28, mg=pick(Object.keys(TEAMS));
+    const price=rent?0:Math.round((6+rnd()*60))*1e9/10, rahn=rent?Math.round(1+rnd()*9)*1e8:0;
+    const total=rent?Math.round(rahn*0.0125/1e6)*1e6+Math.round(rnd()*40)*1e6:Math.round(price*0.011/1e6)*1e6;
+    const codeFee=rent?0:Math.round(price*0.0005/1e5)*1e5, net=total-codeFee, cs=net/2, off=net/2;
+    const t=TEAMS[mg], a=pick(t), b=rnd()<.5?pick(t.filter(x=>x!==a)):null;
+    const team=b?[{name:a,share:Math.round(cs*.6)},{name:b,share:cs-Math.round(cs*.6)}]:[{name:a,share:cs}];
+    const old=m<8||(m===8&&rnd()<.7), st=old?(rnd()<.06?'فسخ':'تسویه کامل'):'تسویه نشده';
+    C.push({k:`05${String(m).padStart(2,'0')}${String(i).padStart(3,'0')}`,n:i,m,d,type:rent?'اجاره':'فروش',price,rahn,seller:pick(PEOPLE),buyer:pick(PEOPLE),total,codeFee,net,cs,off,mgr:mg,team,st});
+  }
+}
+let tid=0;
+C.forEach(c=>{ if(c.st==='فسخ') return;
+  const paid=c.st==='تسویه کامل'?1:rnd()<.6?1:0, date=()=>({m:c.m,d:Math.min(c.d+Math.floor(rnd()*6),c.m===9?22:30)});
+  if(paid){ T.push({id:++tid,k:c.k,kind:'کمیسیون فروشنده',amt:Math.round(c.total*.55),from:c.seller,to:'دفتر',...date(),rev:'ok',by:'حسابداری'});
+            T.push({id:++tid,k:c.k,kind:'کمیسیون خریدار',amt:c.total-Math.round(c.total*.55),from:c.buyer,to:'دفتر',...date(),rev:'ok',by:'حسابداری'}); }
+  if(c.st==='تسویه کامل') c.team.forEach(x=>T.push({id:++tid,k:c.k,kind:'پرداخت به مشاور',amt:x.share,from:'دفتر',to:x.name,...date(),rev:'ok',by:'حسابداری'}));
+});
+/* چند تراکنش تازه که مدیرها و مشاورها ثبت کرده‌اند و منتظر تأیید حسابداری است */
+C.filter(c=>c.m===9&&c.st==='تسویه نشده').slice(0,6).forEach((c,i)=>{ const x=c.team[0], kinds=['کمیسیون فروشنده','کمیسیون خریدار','پرداخت به مشاور'], kd=kinds[i%3];
+  T.push({id:++tid,k:c.k,kind:kd,amt:kd==='پرداخت به مشاور'?Math.round(x.share*.5):Math.round(c.total*.5),from:kd==='پرداخت به مشاور'?'دفتر':c.seller,to:kd==='پرداخت به مشاور'?x.name:'دفتر',m:9,d:Math.min(22,c.d+1),rev:'pend',by:i%2?c.mgr:x.name,byRole:i%2?'مدیر':'مشاور'}); });
+
+/* ================= اپ: پوسته ================= */
+let ME=null, VIEW='home', PER='m';
+const NAV=[['home','داشبورد','<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'],
+  ['contracts','قراردادها','<path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/>'],
+  ['new','ثبت جدید','<path d="M12 5v14M5 12h14"/>'],
+  ['tx','تراکنش‌ها','<path d="M4 8h13l-3-3M20 16H7l3 3"/>'],
+  ['approvals','تأییدها','<path d="M9 12l2 2 4-4M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/>','side'],
+  ['teams','مشاورین','<path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1M16 3.5a4 4 0 0 1 0 7.5M22 21v-1a6 6 0 0 0-4-5.6"/>'],
+  ['reports','گزارش‌ها','<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>','side'],
+  ['users','کاربران','<path d="M15 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM5 20v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1"/>','side']];
+const pend=()=>T.filter(t=>t.rev==='pend');
+function toast(s){ const t=$('#toast'); t.textContent=s; t.classList.add('on'); clearTimeout(toast.h); toast.h=setTimeout(()=>t.classList.remove('on'),2200); }
+function drawNav(){
+  const n=pend().length;
+  $('#nv').innerHTML=NAV.map(([k,l,ic,only])=>`<button data-v="${k}" class="${k==='new'?'fab':''} ${only||''} ${VIEW===k?'on':''}" aria-label="${l}"><svg viewBox="0 0 24 24">${ic}</svg>${k==='new'?'':`<span>${l}</span>`}${k==='approvals'&&n?`<em class="cnt">${fa.format(n)}</em>`:''}</button>`).join('');
+  $('#bellN').hidden=!n; $('#bellN').textContent=fa.format(n);
+}
+function go(v){ if(v==='new'){ toast('فرم ثبت قرارداد و تراکنش در مرحله‌ی بعد ساخته می‌شود'); return; } VIEW=v; drawNav(); (VIEWS[v]||soon)(); $('#v').scrollTop=0; }
+$('#nv').onclick=e=>{ const b=e.target.closest('[data-v]'); if(b) go(b.dataset.v); };
+$('#bell').onclick=()=>go('approvals');
+$('#who').onclick=()=>$('#menu').classList.add('on');
+$('#menu').onclick=e=>{ const b=e.target.closest('[data-m]'); $('#menu').classList.remove('on'); if(!b) return; if(b.dataset.m==='out') return logout(); go(b.dataset.m); };
+
+function enter(u){
+  ME=u; try{ sessionStorage.setItem('pelacart.s',JSON.stringify(u)); }catch(_){}
+  $('#whoI').textContent=u.name.trim()[0]; $('#whoN').textContent=u.name; $('#whoR').textContent=ROLE_FA[u.role];
+  $('#mN').textContent=u.name; $('#mR').textContent=ROLE_FA[u.role]+' · '+u.u;
+  document.body.classList.add('in'); go('home');
+}
+function logout(){ try{ sessionStorage.removeItem('pelacart.s'); }catch(_){} ME=null; document.body.classList.remove('in'); $('#p').value=''; $('#u').focus(); }
+
+/* ================= صفحه‌ها ================= */
+const VIEWS={home:vHome,approvals:vApprovals};
+function soon(){ const it=NAV.find(x=>x[0]===VIEW)||[VIEW,VIEW==='settings'?'تنظیمات':VIEW]; $('#v').innerHTML=`<div class="wrap"><div class="blk soon"><b>${esc(it[1])}</b>این بخش در مراحل بعد ساخته می‌شود.</div></div>`; }
+const perMonths=()=>PER==='m'?[9]:PER==='q'?[7,8,9]:[1,2,3,4,5,6,7,8,9];
+const prevMonths=()=>PER==='m'?[8]:PER==='q'?[4,5,6]:[];
+const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
+function delta(cur,prev){ if(!prev) return ''; const p=Math.round((cur-prev)/prev*100); return `<em class="${p>=0?'up':'dn'}">${p>=0?'▲':'▼'} ${fa.format(Math.abs(p))}٪ نسبت به ${PER==='m'?'ماه قبل':'سه ماه قبل'}</em>`; }
+
+function vHome(){
+  const ms=perMonths(), cs=C.filter(c=>ms.includes(c.m)&&c.st!=='فسخ'), pv=C.filter(c=>prevMonths().includes(c.m)&&c.st!=='فسخ');
+  const tot=sum(cs,c=>c.total), off=sum(cs,c=>c.off), open=C.filter(c=>c.st==='تسویه نشده'), P=pend();
+  const six=[4,5,6,7,8,9].map(m=>{ const x=C.filter(c=>c.m===m&&c.st!=='فسخ'); return {m,off:sum(x,c=>c.off),cs:sum(x,c=>c.cs),code:sum(x,c=>c.codeFee)}; });
+  const mx=Math.max(...six.map(s=>s.off+s.cs+s.code));
+  const teams=Object.keys(TEAMS).map(mg=>{ const x=cs.filter(c=>c.mgr===mg); return {mg,n:x.length,tot:sum(x,c=>c.total)}; }).sort((a,b)=>b.tot-a.tot), tmx=Math.max(1,...teams.map(t=>t.tot));
+  const recent=C.slice().sort((a,b)=>b.m-a.m||b.d-a.d).slice(0,6);
+  $('#v').innerHTML=`<div class="wrap">
+  <div class="hd"><div><h1>سلام ${esc(ME.name)}</h1><p>${WD} ${fa.format(TODAY.d)} ${MONTHS[TODAY.m-1]} ${fa.format(TODAY.y).replace(/٬/g,'')} · مبالغ به تومان</p></div>
+    <div class="seg" id="per">${[['m','این ماه'],['q','سه ماه'],['y','امسال']].map(([k,l])=>`<button data-p="${k}" class="${PER===k?'on':''}">${l}</button>`).join('')}</div></div>
+  <div class="kpis">
+    <div class="kpi"><span>کمیسیون کل</span><b>${toman(tot)}</b>${delta(tot,sum(pv,c=>c.total))}</div>
+    <div class="kpi"><span>سهم دفتر</span><b>${toman(off)}</b>${delta(off,sum(pv,c=>c.off))}</div>
+    <div class="kpi"><span>قراردادها</span><b>${fa.format(cs.length)}<small>قرارداد</small></b><em style="color:var(--mut)">${fa.format(open.length)} قرارداد تسویه‌نشده</em></div>
+    <button class="kpi hot" data-go="approvals" style="text-align:right;cursor:pointer;font:inherit"><span>منتظر تأیید</span><b>${fa.format(P.length)}<small>تراکنش</small></b><em style="color:#f0ebd8">بررسی و تأیید ←</em></button>
+  </div>
+  <div class="grid">
+    <div style="display:grid;gap:14px">
+      <section class="blk"><div class="bh"><h2>کمیسیون شش ماه اخیر</h2><small>میلیون تومان</small></div>
+        <div class="bars">${six.map(s=>{ const all=s.off+s.cs+s.code; return `<div class="bar ${s.m===TODAY.m?'cur':''}"><span class="v">${fa.format(Math.round(all/1e6))}</span><div class="st" style="height:${Math.max(4,all/mx*100)}%">
+          <i style="height:${s.off/all*100}%;background:var(--brand)"></i><i style="height:${s.cs/all*100}%;background:color-mix(in srgb,var(--brand) 45%,transparent)"></i><i style="height:${s.code/all*100}%;background:#b7791f"></i></div><small>${MONTHS[s.m-1]}</small></div>`; }).join('')}</div>
+        <div class="lg2"><span style="--c:var(--brand)">سهم دفتر</span><span style="--c:color-mix(in srgb,var(--brand) 45%,transparent)">سهم مشاوران</span><span style="--c:#b7791f">هزینه کد</span></div></section>
+      <section class="blk"><div class="bh"><h2>آخرین قراردادها</h2><button class="lnk" data-go="contracts">همه ←</button></div>
+        <div class="rows">${recent.map(c=>`<button class="row" data-go="contracts"><span class="n">${fa.format(c.n)}</span><span class="m"><b>${esc(c.seller)} ← ${esc(c.buyer)}</b><small>${c.type} · ${fa.format(c.d)} ${MONTHS[c.m-1]} · مدیر: ${esc(c.mgr)}</small></span><span class="e"><b>${toman(c.total)}</b>${chip(c.st)}</span></button>`).join('')}</div></section>
+    </div>
+    <div style="display:grid;gap:14px;align-content:start">
+      <section class="blk"><div class="bh"><h2>منتظر تأیید</h2><button class="lnk" data-go="approvals">همه ←</button></div>
+        <div class="rows">${P.length?P.slice(0,5).map(apRow).join(''):'<p class="soon" style="padding:20px">موردی نمانده ✓</p>'}</div></section>
+      <section class="blk"><div class="bh"><h2>عملکرد تیم‌ها</h2><small>کمیسیون ${PER==='m'?'این ماه':PER==='q'?'سه ماه':'امسال'}</small></div>
+        <div class="tm">${teams.map(t=>`<div class="r"><b>${esc(t.mg)}</b><small>${fa.format(t.n)} قرارداد · ${toman(t.tot)}</small><div class="tr"><i style="width:${t.tot/tmx*100}%"></i></div></div>`).join('')}</div></section>
+    </div>
+  </div>
+  <p class="sample">داده‌های این صفحه نمونه است (نسخه‌ی آفلاین).</p></div>`;
+}
+const chip=s=>s==='تسویه کامل'?'<span class="chip pos">تسویه کامل</span>':s==='فسخ'?'<span class="chip neg">فسخ</span>':'<span class="chip amb">تسویه نشده</span>';
+const apRow=t=>{ const c=C.find(x=>x.k===t.k); return `<div class="row" style="cursor:default"><span class="n">${fa.format(c.n)}</span><span class="m"><b>${t.kind} · ${toman(t.amt)}</b><small>${esc(t.from)} ← ${esc(t.to)} · ثبت: ${esc(t.by)} (${t.byRole})</small></span><span class="qa"><button class="y" data-ap="${t.id}" aria-label="تأیید"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><button data-rj="${t.id}" aria-label="رد"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span></div>`; };
+function vApprovals(){ const P=pend();
+  $('#v').innerHTML=`<div class="wrap"><div class="hd"><div><h1>تأیید تراکنش‌ها</h1><p>تراکنش‌هایی که منشی، مدیرها و مشاورها ثبت کرده‌اند تا تأیید نشوند در حساب‌ها نمی‌آیند.</p></div></div>
+  <section class="blk"><div class="rows">${P.length?P.map(apRow).join(''):'<p class="soon" style="padding:30px">موردی برای تأیید نمانده ✓</p>'}</div></section></div>`; }
+$('#v').addEventListener('click',e=>{
+  const p=e.target.closest('[data-p]'); if(p){ PER=p.dataset.p; return vHome(); }
+  const a=e.target.closest('[data-ap],[data-rj]');
+  if(a){ const id=+(a.dataset.ap||a.dataset.rj), t=T.find(x=>x.id===id); t.rev=a.dataset.ap?'ok':'rej'; toast(a.dataset.ap?'تراکنش تأیید شد ✓':'تراکنش رد شد'); drawNav(); return (VIEWS[VIEW]||soon)(); }
+  const g=e.target.closest('[data-go]'); if(g) go(g.dataset.go);
+});
+
+/* شروع: راهنمای نصب فقط برای موبایل، داخل مرورگر و بار اول */
+const kind=force==='ios'||force==='android'?force:(!standalone&&!store.get(SEEN)?(isIOS?'ios':isAndroid?'android':''):'');
+let saved=null; try{ saved=JSON.parse(sessionStorage.getItem('pelacart.s')||'null'); }catch(_){}
+if(saved&&!kind){ document.querySelector('#box').classList.add('done','login','show'); enter(saved); }
+else if(kind) showGuide(kind); else intro();
+}
+</script>
+</body>
+</html>
