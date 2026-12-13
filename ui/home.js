@@ -2,6 +2,8 @@
 let HPER='q';
 const mAdd=(mk,d)=>{ let y=+mk.slice(0,4), m=+mk.slice(5)+d; while(m<1){m+=12;y--;} while(m>12){m-=12;y++;} return y+'/'+String(m).padStart(2,'0'); };
 function vHome(view){
+  if(ROLE==='sec') return vHomeSec(view);
+  if(ROLE==='consultant') return vHomeCon(view);
   const cm=todayJ().slice(0,7), live=CS.filter(c=>c.st!==FSKH);
   const span=HPER==='m'?1:HPER==='q'?3:12, inP=(mk,off)=>{ for(let i=0;i<span;i++) if(mk===mAdd(cm,-i-off)) return true; return false; };
   const cur=live.filter(c=>inP(c.mk,0)), prv=live.filter(c=>inP(c.mk,span));
@@ -50,3 +52,46 @@ function vHome(view){
     const g=e.target.closest('[data-g]'); if(g){ const k=g.dataset.g; if(k==='review') return CAN.review?go('review'):null; return go('contracts',{f:k,m:'all'}); }
   };
 }
+
+// ---------- خانه‌ی منشی: ثبت قرارداد، بدون آمار مالی دفتر ----------
+function hxHead(){ return `<div class="hx-hd"><div><h1>سلام${MYNAME?' '+esc(MYNAME):''}</h1><p>${faD(todayJ())} · ${ROLES[ROLE]||''}</p></div></div>`; }
+function vHomeSec(view){
+  const cm=todayJ().slice(0,7), mine=CS.filter(c=>c.mk===cm), open=CS.filter(isOpen), inc=CS.filter(c=>issues(c).length);
+  const recent=CS.slice().sort((a,b)=>a.k<b.k?1:-1).slice(0,8);
+  view.innerHTML=`<div class="scr hx">${hxHead()}
+    <button class="hx-cta" data-a="nc"><span>+</span><div><b>ثبت قرارداد جدید</b><small>مشخصات قرارداد، ملک و طرفین، کمیسیون، مشاورین</small></div></button>
+    <div class="hx-kpis">
+      <button class="hx-kpi" data-g="all"><span>قراردادهای این ماه</span><b>${fa.format(mine.length)}<small>قرارداد</small></b></button>
+      <button class="hx-kpi" data-g="all"><span>همه‌ی قراردادها</span><b>${fa.format(CS.length)}<small>قرارداد</small></b></button>
+      <button class="hx-kpi" data-g="open"><span>تسویه‌نشده</span><b>${fa.format(open.length)}<small>قرارداد</small></b></button>
+      <button class="hx-kpi" data-g="inc"><span>اطلاعات ناقص</span><b>${fa.format(inc.length)}<small>قرارداد</small></b><em class="hx-mut">${inc.length?'تکمیل کنید ←':'همه کامل است ✓'}</em></button>
+    </div>
+    <section class="hx-blk"><div class="hx-bh"><h2>آخرین قراردادها</h2><button class="lnk" data-g="all">همه ›</button></div>
+      <div>${recent.map(c=>`<button class="hx-row" data-n="${c.k}"><span class="n nm"><b>${fa.format(c.seq||0)}</b><i>${monShort(c.mk)}</i></span><span class="m"><b>${esc(parties(c))}</b><small>${esc(c.type||'—')} · ${faD(c.date)}${issues(c).length?' · ناقص':''}</small></span><span class="e">${stChip(c.st)}</span></button>`).join('')||'<p class="hx-mut" style="padding:16px">هنوز قراردادی ثبت نشده</p>'}</div></section>
+  </div>`;
+  hxBind(view);
+}
+// ---------- خانه‌ی مشاور: فقط سهم و دریافتی خودش ----------
+function vHomeCon(view){
+  const me=mkey(MYNAME), PAY=['پرداخت به مشاور','کسر از سهم مشاور'];
+  const rows=CS.filter(c=>c.st!==FSKH).map(c=>{ const x=c.team.flatMap(t=>t.list).filter(y=>mkey(y.name)===me); const share=x.reduce((s,y)=>s+(y.share||0),0);
+    const got=TX.filter(t=>t.k===c.k&&t.ok&&PAY.includes(t.kind)&&mkey(t.ben||t.to)===me).reduce((s,t)=>s+(t.amt||0),0); return {c,share,got}; }).filter(r=>r.share||r.got);
+  const share=rows.reduce((s,r)=>s+r.share,0), got=rows.reduce((s,r)=>s+r.got,0), pend=TX.filter(t=>t.by===WHO&&needRev(t));
+  const U=UNIT==='toman'?10:1, unit=UNIT==='toman'?'تومان':'ریال';
+  const big=n=>{ const v=(n||0)/U, a=Math.abs(v); return a>=1e9?`${fa.format(+(v/1e9).toFixed(2))}<small>میلیارد ${unit}</small>`:a>=1e6?`${fa.format(+(v/1e6).toFixed(1))}<small>میلیون ${unit}</small>`:`${fa.format(Math.round(v))}<small>${unit}</small>`; };
+  view.innerHTML=`<div class="scr hx">${hxHead()}
+    <div class="hx-kpis">
+      <div class="hx-kpi"><span>سهم من</span><b>${big(share)}</b><em class="hx-mut">${fa.format(rows.length)} قرارداد</em></div>
+      <div class="hx-kpi"><span>دریافت کرده‌ام</span><b>${big(got)}</b></div>
+      <div class="hx-kpi"><span>مانده</span><b>${big(Math.max(0,share-got))}</b></div>
+      <button class="hx-kpi hot" data-a="nt"><span>ثبت تراکنش</span><b>${fa.format(pend.length)}<small>منتظر تأیید</small></b><em>ثبت تراکنش جدید ←</em></button>
+    </div>
+    <section class="hx-blk"><div class="hx-bh"><h2>قراردادهای من</h2><button class="lnk" data-g="all">همه ›</button></div>
+      <div>${rows.sort((a,b)=>a.c.k<b.c.k?1:-1).slice(0,10).map(r=>`<button class="hx-row" data-n="${r.c.k}"><span class="n nm"><b>${fa.format(r.c.seq||0)}</b><i>${monShort(r.c.mk)}</i></span><span class="m"><b>${esc(parties(r.c))}</b><small>${esc(r.c.type||'—')} · دریافتی ${money(r.got)}</small></span><span class="e"><b>${money(r.share)}</b>${stChip(r.c.st)}</span></button>`).join('')||'<p class="hx-mut" style="padding:16px">هنوز قراردادی به نام شما ثبت نشده</p>'}</div></section>
+  </div>`;
+  hxBind(view);
+}
+function hxBind(view){ view.querySelector('.scr').onclick=e=>{
+  const a=e.target.closest('[data-a]'); if(a) return a.dataset.a==='nc'?startContract():startTx();
+  const n=e.target.closest('[data-n]'); if(n) return go('contract',{n:n.dataset.n,b:'sum'});
+  const g=e.target.closest('[data-g]'); if(g) return go('contracts',{f:g.dataset.g,m:'all'}); }; }

@@ -59,3 +59,9 @@ html,body,button,input,select,textarea,#lgx,#printArea .pp{font-family:IRANSansX
 .hx-col{grid-template-columns:minmax(0,1fr)}
 .hx-grid>*,.hx-col>*,.hx-kpis>*{min-width:0}
 .scr.hx{overflow-x:hidden}
+[hidden]{display:none!important}
+.hx-cta{display:flex;align-items:center;gap:14px;width:100%;text-align:right;background:#1d2d44;color:#f0ebd8;border-radius:20px;padding:16px 18px;margin-bottom:12px}
+.hx-cta>span{width:46px;height:46px;border-radius:14px;background:rgba(240,235,216,.14);display:grid;place-items:center;font-size:26px;font-weight:700;flex:none}
+.hx-cta b{display:block;font-size:17px}.hx-cta small{color:#b9c5d6;font-size:12.5px}
+/* نوار پایین: دکمه‌ی + همیشه وسط */
+html[data-role=sec] #nav .fab{order:1}html[data-role=sec] #nav [data-v=contracts]{order:2}
