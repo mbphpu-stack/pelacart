@@ -55,3 +55,7 @@
 @font-face{font-family:IRANSansX;src:url(assets/IRANSansX-Bold.woff2) format("woff2");font-weight:700;font-display:swap}
 @font-face{font-family:IRANSansX;src:url(assets/IRANSansX-ExtraBold.woff2) format("woff2");font-weight:800 900;font-display:swap}
 html,body,button,input,select,textarea,#lgx,#printArea .pp{font-family:IRANSansX,Vazirmatn,Tahoma,sans-serif!important}
+/* موبایل: هیچ بخشی از عرض صفحه بیرون نزند (اسکرول افقی) */
+.hx-col{grid-template-columns:minmax(0,1fr)}
+.hx-grid>*,.hx-col>*,.hx-kpis>*{min-width:0}
+.scr.hx{overflow-x:hidden}
