@@ -24,7 +24,11 @@ function demo_seed(PDO $db) {
   $codes = []; $taken = [];
   for ($i = PLK_TABS['c']['first'] - 1; $i < count($c); $i++) $taken[plk_norm($c[$i][1] ?? '')] = 1;
   $nextT = count($t) + 1; $nextC = count($c) + 1;
-  $mgrs = array_keys(DEMO_TEAMS);
+  $TEAMS = [];   // قراردادهای آزمایشی با همان مدیران و مشاورین واقعی دفتر ساخته می‌شوند
+  $mc0 = plk_col_of($m, 'مدیر'); $cc0 = plk_col_of($m, 'مشاور');
+  if ($mc0 >= 0 && $cc0 >= 0) for ($i = 1; $i < count($m); $i++) { $mg_ = trim($m[$i][$mc0] ?? ''); $cn_ = trim($m[$i][$cc0] ?? ''); if ($mg_ !== '' && $cn_ !== '') $TEAMS[$mg_][] = $cn_; }
+  if (!$TEAMS) $TEAMS = DEMO_TEAMS;
+  $mgrs = array_keys($TEAMS);
   foreach ([7 => [0.9, 30], 8 => [0.5, 30], 9 => [0.08, 22]] as $mon => [$doneP, $maxDay]) {
     $cnt = mt_rand(20, 30);
     for ($k = 1; $k <= $cnt; $k++) {
@@ -39,7 +43,7 @@ function demo_seed(PDO $db) {
       $codeFee = $rent ? round(($rahn * 0.0005 + $ejare * 0.025) / 1e4) * 1e4 : round($sale * 0.0005 / 1e4) * 1e4;
       $total = $sc + $bc; $net = $total - $codeFee; $cs = $net / 2; $off = $net / 2;
       $fskh = mt_rand(1, 100) <= 4; $done = !$fskh && mt_rand(1, 100) <= $doneP * 100;
-      $mg = $pick($mgrs); $team = DEMO_TEAMS[$mg]; $a = $pick($team); $b = mt_rand(0, 1) ? $pick(array_values(array_diff($team, [$a]))) : null;
+      $mg = $pick($mgrs); $team = $TEAMS[$mg]; $a = $pick($team); $b = mt_rand(0, 1) ? $pick(array_values(array_diff($team, [$a]))) : null;
       $shares = $b ? [[$a, 60, round($cs * 0.6)], [$b, 40, $cs - round($cs * 0.6)]] : [[$a, 100, $cs]];
       $seller = $pick(DEMO_PEOPLE); $buyer = $pick(array_values(array_diff(DEMO_PEOPLE, [$seller])));
       $r = array_fill(0, $C, '');
@@ -80,7 +84,7 @@ function demo_seed(PDO $db) {
   $mc = plk_col_of($m, 'مدیر'); $cc = plk_col_of($m, 'مشاور'); $sc_ = plk_col_of($m, 'وضعیت'); $nc = plk_col_of($m, 'یادداشت');
   $have = []; for ($i = 1; $i < count($m); $i++) $have[plk_pkey($m[$i][$mc] ?? '') . '|' . plk_pkey($m[$i][$cc] ?? '')] = 1;
   $nextM = count($m) + 1; $mrows = 0; $pairs = [];
-  if ($mc >= 0 && $cc >= 0) foreach (DEMO_TEAMS as $mg => $cons) foreach ($cons as $cn) {
+  if ($mc >= 0 && $cc >= 0 && $TEAMS === DEMO_TEAMS) foreach (DEMO_TEAMS as $mg => $cons) foreach ($cons as $cn) {
     if (isset($have[$mg . '|' . $cn])) continue;
     $v = array_fill(0, max($mc, $cc, $sc_, $nc) + 1, ''); $v[$mc] = $mg; $v[$cc] = $cn; if ($sc_ >= 0) $v[$sc_] = 'فعال';     plk_save_row($db, 'm', $nextM++, $v); $mrows++; $pairs[] = $mg . '|' . $cn;
   }
@@ -106,6 +110,19 @@ function demo_clear(PDO $db) {
   return ['contracts' => $nc, 'transactions' => $nt, 'roster' => $nm];
 }
 
+/* فهرست واقعی مدیران و مشاورین (roster_seed.php) — دائمی، با «پاک کردن داده‌ی آزمایشی» پاک نمی‌شود */
+function roster_import(PDO $db) {
+  $m = plk_tab_rows($db, 'm'); $mc = plk_col_of($m, 'مدیر'); $cc = plk_col_of($m, 'مشاور'); $tc = plk_col_of($m, 'عنوان'); $sc = plk_col_of($m, 'وضعیت');
+  if ($mc < 0 || $cc < 0) throw new RuntimeException('ستون‌های مدیر/مشاور پیدا نشد');
+  $have = []; for ($i = 1; $i < count($m); $i++) $have[plk_pkey($m[$i][$mc] ?? '') . '|' . plk_pkey($m[$i][$cc] ?? '')] = 1;
+  $n = count($m) + 1; $added = 0;
+  foreach ((require __DIR__ . '/roster_seed.php') as [$mg, $title, $cn]) {
+    if (isset($have[plk_pkey($mg) . '|' . plk_pkey($cn)])) continue;
+    $v = array_fill(0, max($mc, $cc, $tc, $sc) + 1, ''); $v[$mc] = $mg; $v[$cc] = $cn; if ($tc >= 0) $v[$tc] = $title; if ($sc >= 0) $v[$sc] = 'فعال';
+    plk_save_row($db, 'm', $n++, $v); $added++;
+  }
+  return ['roster_added' => $added];
+}
 /* اجرا فقط از deploy.php (ربات GitHub، با توکن امضاشده): task = seed_demo | clear_demo */
 function demo_task(string $task) {
   $db = db();
@@ -113,7 +130,10 @@ function demo_task(string $task) {
   if ($got !== 1) return ['ok' => false, 'error' => 'busy'];
   try {
     $db->beginTransaction();
-    $r = $task === 'clear_demo' ? demo_clear($db) : demo_seed($db);
+    if ($task === 'clear_demo') $r = demo_clear($db);
+    elseif ($task === 'import_roster') $r = roster_import($db);
+    elseif ($task === 'reseed_demo') { $r = ['cleared' => plk_meta_get($db, 'demo', null) ? demo_clear($db) : null, 'roster' => roster_import($db)]; $r['seeded'] = demo_seed($db); }
+    else $r = demo_seed($db);
     $db->commit();
     return ['ok' => true, 'done' => $r] + demo_status($db);
   } catch (Throwable $e) { if ($db->inTransaction()) $db->rollBack(); return ['ok' => false, 'error' => $e->getMessage()]; }
