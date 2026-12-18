@@ -5,6 +5,7 @@
 .hx-hd{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:4px 2px 14px}
 .hx-hd h1{margin:0;font-size:clamp(23px,4vw,30px);line-height:1.2;font-weight:800}
 .hx-hd p{margin:4px 0 0;color:var(--muted);font-size:13.5px}
+.hx-hd p.hx-msg{margin:6px 0 2px;color:var(--text);opacity:.85;font-size:14.5px;font-weight:500;line-height:1.7}
 .hx-seg{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:13px;padding:3px}
 .hx-seg button{padding:7px 13px;border-radius:10px;font-size:13px;font-weight:700;color:var(--muted)}
 .hx-seg button.on{background:var(--acc);color:var(--acc-t)}
