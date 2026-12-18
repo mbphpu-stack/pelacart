@@ -132,10 +132,29 @@ function demo_task(string $task) {
     $db->beginTransaction();
     if ($task === 'clear_demo') $r = demo_clear($db);
     elseif ($task === 'import_roster') $r = roster_import($db);
+    elseif ($task === 'load_dataset') $r = dataset_load($db);
     elseif ($task === 'reseed_demo') { $r = ['cleared' => plk_meta_get($db, 'demo', null) ? demo_clear($db) : null, 'roster' => roster_import($db)]; $r['seeded'] = demo_seed($db); }
     else $r = demo_seed($db);
     $db->commit();
     return ['ok' => true, 'done' => $r] + demo_status($db);
   } catch (Throwable $e) { if ($db->inTransaction()) $db->rollBack(); return ['ok' => false, 'error' => $e->getMessage()]; }
   finally { $db->query("SELECT RELEASE_LOCK('pelak_write')"); }
+}
+
+/* داده‌ی آزمایشی کامل: مهر واقعی (دائمی) + آبان و آذر ساختگی (قابل پاک شدن) از dataset.json */
+function dataset_load(PDO $db) {
+  $D = json_decode((string) file_get_contents(__DIR__ . '/dataset.json'), true);
+  if (!is_array($D)) throw new RuntimeException('dataset.json خوانده نشد');
+  $cleared = plk_meta_get($db, 'demo', null) ? demo_clear($db) : null;
+  $c = plk_tab_rows($db, 'c'); $t = plk_tab_rows($db, 't');
+  $have = []; for ($i = PLK_TABS['c']['first'] - 1; $i < count($c); $i++) $have[plk_norm($c[$i][1] ?? '')] = 1;
+  $nc = count($c) + 1; $nt = count($t) + 1; $add = ['mehr' => 0, 'gen' => 0, 'tx' => 0]; $codes = [];
+  foreach (['mehr', 'gen'] as $part) {
+    $ok = [];
+    foreach ($D[$part]['c'] as $r) { $k = plk_norm($r[1] ?? ''); if ($k === '' || isset($have[$k])) continue;
+      $have[$k] = 1; $ok[$k] = 1; plk_save_row($db, 'c', $nc++, array_map('strval', $r)); $add[$part]++; if ($part === 'gen') $codes[] = $k; }
+    foreach ($D[$part]['t'] as $r) { if (!isset($ok[plk_norm($r[19] ?? '')])) continue; plk_save_row($db, 't', $nt++, array_map('strval', $r)); $add['tx']++; }
+  }
+  plk_meta_set($db, 'demo', ['codes' => $codes, 'roster' => [], 'at' => date('c')]);
+  return ['cleared' => $cleared, 'added' => $add];
 }

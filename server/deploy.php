@@ -87,5 +87,5 @@ flock($lk, LOCK_UN); fclose($lk);
 if (function_exists('opcache_reset')) @opcache_reset();
 /* کار یک‌باره‌ی اختیاری همراه این ارسال (از دکمه‌ی Run workflow در GitHub) */
 $task = (string) ($_POST['task'] ?? ''); $taskOut = null;
-if (in_array($task, ['seed_demo', 'clear_demo', 'import_roster', 'reseed_demo'], true)) { require_once __DIR__ . '/lib.php'; require_once __DIR__ . '/demo.php'; $taskOut = demo_task($task); }
+if (in_array($task, ['seed_demo', 'clear_demo', 'import_roster', 'reseed_demo', 'load_dataset'], true)) { require_once __DIR__ . '/lib.php'; require_once __DIR__ . '/demo.php'; $taskOut = demo_task($task); }
 dep_out(200, ['ok' => true, 'files' => $n, 'skipped' => $skipped, 'task' => $taskOut, 'sha' => (string) ($c['sha'] ?? ''), 'at' => date('c')]);

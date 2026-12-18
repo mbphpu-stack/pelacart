@@ -2,7 +2,7 @@
 // تغییرها در همین مرورگر نگه داشته می‌شوند؛ روی pelacart.app همین تابع api() به سرور دفتر وصل است.
 const DEMO0=/*DEMO_DATA*/null;
 const SHT={c:{cols:102,key:1,first:3},t:{cols:20,key:0,first:2},m:{cols:12,key:'مدیر',first:2}};
-const DKEY='pelacart.demo.v1';
+const DKEY='pelacart.demo.v2';
 let DB=null;
 function dbLoad(){ if(DB) return DB; try{ const x=JSON.parse(localStorage.getItem(DKEY)||'null'); if(x&&x.c&&x.t&&x.m) return DB=x; }catch(_){}
   return DB=JSON.parse(JSON.stringify({c:DEMO0.c.values,t:DEMO0.t.values,m:DEMO0.m.values})); }
