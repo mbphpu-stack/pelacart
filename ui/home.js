@@ -107,3 +107,23 @@ function hxBind(view){ view.querySelector('.scr').onclick=e=>{
 (function(){ const sync=()=>{ const c=getComputedStyle(document.body).backgroundColor; document.querySelectorAll('meta[name=theme-color]').forEach(m=>m.setAttribute('content',c)); };
   sync(); new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','class']});
   try{ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',sync); }catch(_){} })();
+
+// ---------- کشیدن صفحه به پایین برای به‌روزرسانی ----------
+(function(){
+  const el=document.createElement('div'); el.id='ptr'; el.setAttribute('aria-hidden','true');
+  el.innerHTML='<svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>'; document.body.appendChild(el);
+  const ico=el.firstChild, MAX=110, GO=70, view=$('#view');
+  let y0=null, x0=0, d=0, busy=false;
+  const atTop=t=>{ for(let n=t;n&&n!==document.body;n=n.parentElement){ if(n.scrollTop>0) return false; if(n===view) break; } return true; };
+  const set=(dy,anim)=>{ el.classList.toggle('anim',!!anim); el.style.transform=`translateY(${dy-56}px)`; el.style.opacity=Math.min(1,dy/40); };
+  view.addEventListener('touchstart',e=>{ if(busy||W||e.touches.length!==1||!atTop(e.target)){ y0=null; return; } y0=e.touches[0].clientY; x0=e.touches[0].clientX; d=0; },{passive:true});
+  view.addEventListener('touchmove',e=>{ if(y0==null) return; const dy=e.touches[0].clientY-y0, dx=Math.abs(e.touches[0].clientX-x0);
+    if(d===0&&(dy<=0||dx>dy)){ y0=null; return; }
+    d=Math.min(MAX,dy*.5); if(e.cancelable) e.preventDefault(); set(d); ico.style.transform=`rotate(${d*3.2}deg)`; el.classList.toggle('ready',d>=GO); },{passive:false});
+  const end=async()=>{ if(y0==null) return; y0=null; el.classList.remove('ready');
+    if(d<GO){ set(0,true); return; }
+    busy=true; set(GO-6,true); ico.style.transform=''; el.classList.add('spin');
+    try{ await load(true); }catch(_){}
+    el.classList.remove('spin'); set(0,true); busy=false; };
+  view.addEventListener('touchend',end); view.addEventListener('touchcancel',end);
+})();
