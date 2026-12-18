@@ -24,25 +24,10 @@ function vHome(view){
   const recent=CS.slice().sort((a,b)=>a.k<b.k?1:-1).slice(0,6);
   const U=UNIT==='toman'?10:1, unit=UNIT==='toman'?'تومان':'ریال', mil=n=>fa.format(Math.round((n||0)/U/1e6));
   const big=n=>{ const v=(n||0)/U, a=Math.abs(v); return a>=1e9?`${fa.format(+(v/1e9).toFixed(2))}<small>میلیارد ${unit}</small>`:a>=1e6?`${fa.format(+(v/1e6).toFixed(1))}<small>میلیون ${unit}</small>`:`${fa.format(Math.round(v))}<small>${unit}</small>`; };
-  // جدول امتیاز این ماه: سهم هر مشاور از قراردادهای همین ماه، و جمع سهم مشاوران هر مدیر
-  const thisM=live.filter(c=>c.mk===cm), cons=new Map(), mgrs=new Map();
-  // سهم هر مدیر از هر قرارداد = نصف سود خالص ÷ تعداد مدیران همان قرارداد (همان فرمول صفحه‌ی قرارداد)
-  thisM.forEach(c=>{ const net=c.net!=null?c.net:c.total!=null?c.total-(c.code||0):null;
-    const ms=[...new Map(c.team.map(t=>String(t.mgr||'').trim()).filter(Boolean).map(m=>[mkey(m),m])).values()], each=net!=null&&ms.length?net/2/ms.length:0;
-    c.team.forEach(t=>t.list.forEach(x=>{ const k=mkey(x.name); const o=cons.get(k)||{name:x.name,mg:String(t.mgr||'').trim(),amt:0,cs:new Set()}; o.amt+=x.share||0; o.cs.add(c.k); cons.set(k,o); }));
-    ms.forEach(m=>{ const k=mkey(m); const o=mgrs.get(k)||{name:m,amt:0,cs:new Set(),ppl:new Set()}; o.amt+=each; o.cs.add(c.k);
-      c.team.filter(t=>mkey(t.mgr)===k).forEach(t=>t.list.forEach(x=>o.ppl.add(mkey(x.name)))); mgrs.set(k,o); }); });
-  const rank=m=>[...m.values()].sort((a,b)=>b.amt-a.amt||b.cs.size-a.cs.size);
-  const RM=rank(mgrs), RC=rank(cons), mname=MN[+cm.slice(5)-1];
-  const sb=(list,kind)=>{ const mx=Math.max(1,...list.map(x=>x.amt)), show=kind==='c'&&!HXALL?list.slice(0,5):list;
-    return show.map((x,i)=>`<button class="sb-r ${i<3?'m'+(i+1):''}" style="--w:${Math.max(3,x.amt/mx*100).toFixed(1)}%" data-sb${kind}="${esc(x.name)}"><span class="sb-n">${fa.format(i+1)}</span><span class="sb-m"><b>${esc(x.name)}</b><small>${fa.format(x.cs.size)} قرارداد${kind==='c'&&x.mg?' · '+esc(x.mg):''}</small></span><span class="sb-v">${money(Math.round(x.amt))}</span></button>`).join('')
-      ||'<p class="hx-mut" style="padding:12px 0;text-align:center">هنوز قراردادی برای این ماه ثبت نشده</p>'; };
-  const IC_TR='<svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0V4zM8 6H5v1.5A3.5 3.5 0 0 0 8.5 11M16 6h3v1.5a3.5 3.5 0 0 1-3.5 3.5M12 13v4M8.5 20h7M10 17h4"/></svg>';
-  const IC_ST='<svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="5.5"/><path d="M12 6.6l.8 1.6 1.7.2-1.2 1.2.3 1.7-1.6-.8-1.6.8.3-1.7-1.2-1.2 1.7-.2zM8.6 13.4L7 21l5-2.6 5 2.6-1.6-7.6"/></svg>';
+  const {RM,RC}=sbCalc(cm), [yy,mm]=cm.split('/');
   const SB=FULL?`<div class="sb-grid">
-    <section class="hx-blk sb"><div class="sb-h"><i>${IC_TR}</i><h2>مدیران برتر ${mname}</h2></div><div class="sb-l">${sb(RM,'m')}</div></section>
-    <section class="hx-blk sb"><div class="sb-h"><i>${IC_ST}</i><h2>مشاورین برتر ${mname}</h2></div><div class="sb-l">${sb(RC,'c')}</div>
-      ${RC.length>5?`<button class="sb-all" data-sball>${HXALL?'نمایش ۵ نفر اول':'نمایش همه‌ی '+fa.format(RC.length)+' مشاور'}<svg viewBox="0 0 24 24"><path d="${HXALL?'M6 15l6-6 6 6':'M6 9l6 6 6-6'}"/></svg></button>`:''}</section></div>`:'';
+    <section class="hx-blk sb">${sbHead('m',+mm,yy)}<div class="sb-l">${sbRows(RM,'m')}</div></section>
+    <section class="hx-blk sb">${sbHead('c',+mm,yy)}<div class="sb-l">${sbRows(RC.slice(0,5),'c')}</div></section></div>`:'';
   const pname=HPER==='m'?'این ماه':HPER==='q'?'سه ماه اخیر':'دوازده ماه اخیر';
   view.innerHTML=`<div class="scr hx">
   <div class="hx-hd"><div><h1>${hxHi()}</h1></div>
@@ -73,7 +58,7 @@ function vHome(view){
   view.querySelector('.scr').onclick=async e=>{
     const sm=e.target.closest('[data-sbm]'); if(sm) return go('mgr',{p:sm.dataset.sbm});
     const sc=e.target.closest('[data-sbc]'); if(sc) return go('person',{p:sc.dataset.sbc});
-    if(e.target.closest('[data-sball]')){ HXALL=!HXALL; return draw(); }
+    const sx=e.target.closest('[data-sbx]'); if(sx) return go('ranks',{k:sx.dataset.sbx,mk:cm});
     const hp=e.target.closest('[data-hp]'); if(hp){ HPER=hp.dataset.hp; return draw(); }
     const hm=e.target.closest('[data-hm]'); if(hm) return go('contracts',{m:hm.dataset.hm});
     const ok=e.target.closest('[data-ok]'), no=e.target.closest('[data-no]');
@@ -195,5 +180,42 @@ function vMgr(view){
     const pn=e.target.closest('[data-pn]'); if(pn) return go('person',{p:pn.dataset.pn,m:name});
     const n=e.target.closest('[data-n]'); if(n) return go('contract',{n:n.dataset.n,b:'team'});
     const t=e.target.closest('[data-id]'); if(t) return go('tx',{id:t.dataset.id});
+  };
+}
+
+// ---------- جدول امتیاز: محاسبه، ردیف‌ها و صفحه‌ی جداگانه با همه‌ی ماه‌ها ----------
+// سهم مشاور = سهم ثبت‌شده‌ی او در قرارداد · سهم مدیر = نصف سود خالص ÷ تعداد مدیران همان قرارداد
+function sbCalc(mk){
+  const cons=new Map(), mgrs=new Map();
+  CS.filter(c=>c.st!==FSKH&&c.mk===mk).forEach(c=>{ const net=c.net!=null?c.net:c.total!=null?c.total-(c.code||0):null;
+    const ms=[...new Map(c.team.map(t=>String(t.mgr||'').trim()).filter(Boolean).map(m=>[mkey(m),m])).values()], each=net!=null&&ms.length?net/2/ms.length:0;
+    c.team.forEach(t=>t.list.forEach(x=>{ const k=mkey(x.name); const o=cons.get(k)||{name:x.name,mg:String(t.mgr||'').trim(),amt:0,cs:new Set()}; o.amt+=x.share||0; o.cs.add(c.k); cons.set(k,o); }));
+    ms.forEach(m=>{ const k=mkey(m); const o=mgrs.get(k)||{name:m,amt:0,cs:new Set()}; o.amt+=each; o.cs.add(c.k); mgrs.set(k,o); }); });
+  const rank=m=>[...m.values()].sort((a,b)=>b.amt-a.amt||b.cs.size-a.cs.size);
+  return {RM:rank(mgrs),RC:rank(cons)};
+}
+const SB_IC={m:'<svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0V4zM8 6H5v1.5A3.5 3.5 0 0 0 8.5 11M16 6h3v1.5a3.5 3.5 0 0 1-3.5 3.5M12 13v4M8.5 20h7M10 17h4"/></svg>',
+  c:'<svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="5.5"/><path d="M12 6.6l.8 1.6 1.7.2-1.2 1.2.3 1.7-1.6-.8-1.6.8.3-1.7-1.2-1.2 1.7-.2zM8.6 13.4L7 21l5-2.6 5 2.6-1.6-7.6"/></svg>'};
+const SB_T={m:'مدیران برتر',c:'مشاورین برتر'};
+function sbHead(k,m,y,noMore){ return `<div class="sb-h"><i>${SB_IC[k]}</i><h2>${SB_T[k]}</h2><span class="sb-mo">${MN[m-1]}</span><span class="sb-yr">${fa.format(+y).replace(/٬/g,'')}</span>${noMore?'':`<button class="sb-x" data-sbx="${k}" title="همه‌ی رتبه‌ها و ماه‌های قبل" aria-label="نمایش بیشتر"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-8 8M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></button>`}</div>`; }
+function sbRows(list,kind){ const mx=Math.max(1,...list.map(x=>x.amt));
+  return list.map((x,i)=>`<button class="sb-r ${i<3?'m'+(i+1):''}" style="--w:${Math.max(3,x.amt/mx*100).toFixed(1)}%" data-sb${kind}="${esc(x.name)}"><span class="sb-n">${fa.format(i+1)}</span><span class="sb-m"><b>${esc(x.name)}</b><small>${fa.format(x.cs.size)} قرارداد${kind==='c'&&x.mg?' · '+esc(x.mg):''}</small></span><span class="sb-v">${money(Math.round(x.amt))}</span></button>`).join('')
+    ||'<p class="hx-mut" style="padding:12px 0;text-align:center">برای این ماه قراردادی ثبت نشده</p>'; }
+function vRanks(view){
+  const k=V.k==='c'?'c':'m', cm=todayJ().slice(0,7), ms=[...new Set(CS.map(c=>c.mk).filter(Boolean))].concat(cm).sort(), first=ms[0]||cm;
+  const mk=V.mk&&V.mk<=cm&&V.mk>=first?V.mk:cm, [y,m]=mk.split('/'), {RM,RC}=sbCalc(mk), L=k==='m'?RM:RC, sum=L.reduce((a,x)=>a+x.amt,0);
+  view.innerHTML=`<div class="scr hx sbp">
+    <div class="ch gh"><button class="ib" data-a="back" title="برگشت">›</button><div class="m"><b>جدول امتیاز</b><small>رتبه‌بندی بر اساس سهم از قراردادهای هر ماه</small></div></div>
+    <div class="sbp-bar"><div class="seg">${[['m','مدیران',RM.length],['c','مشاورین',RC.length]].map(([x,l,n])=>`<button data-k="${x}" class="${k===x?'on':''}">${l} ${fa.format(n)}</button>`).join('')}</div>
+      <div class="sbp-mo"><button class="ib" data-mv="-1" ${mk<=first?'disabled':''} title="ماه قبل"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><b>${MN[+m-1]} <span>${fa.format(+y).replace(/٬/g,'')}</span></b><button class="ib" data-mv="1" ${mk>=cm?'disabled':''} title="ماه بعد"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div></div>
+    <section class="hx-blk sb">${sbHead(k,+m,y,1)}<div class="sb-l">${sbRows(L,k)}</div>
+      ${L.length?`<div class="sbp-sum"><span>${fa.format(L.length)} ${k==='m'?'مدیر':'مشاور'}</span><b>جمع ${money(Math.round(sum))}</b></div>`:''}</section>
+  </div>`;
+  view.querySelector('.scr').onclick=e=>{
+    if(e.target.closest('[data-a=back]')) return history.back();
+    const kk=e.target.closest('[data-k]'); if(kk){ V.k=kk.dataset.k; history.replaceState(V,'',''); return draw(); }
+    const mv=e.target.closest('[data-mv]'); if(mv&&!mv.disabled){ V.mk=mAdd(mk,+mv.dataset.mv); history.replaceState(V,'',''); return draw(); }
+    const sm=e.target.closest('[data-sbm]'); if(sm) return go('mgr',{p:sm.dataset.sbm});
+    const sc=e.target.closest('[data-sbc]'); if(sc) return go('person',{p:sc.dataset.sbc});
   };
 }
