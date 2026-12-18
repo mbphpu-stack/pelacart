@@ -6,7 +6,7 @@ function hxSlot(){ const h=new Date().getHours(); return h>=5&&h<11?'m':h<14?'n'
 const HX_HI={m:'صبح بخیر',n:'ظهر بخیر',a:'عصر بخیر',e:'عصر بخیر',x:'شب بخیر'};
 function hxHi(){ const n=String(MYNAME||'').trim(); return HX_HI[hxSlot()]+(n?` <span>${/^(آقا|آقای|خانم|خانوم|دکتر|مهندس)\s/.test(n)?'':hxTitle(n)+' '}${esc(n)}</span>`:''); }
 // ---------- Pelacart: داشبورد خانه (ظاهر جدید، روی همان داده‌ها و منطق پنل) ----------
-let HPER='q';
+let HPER='q', HXALL=false;
 const mAdd=(mk,d)=>{ let y=+mk.slice(0,4), m=+mk.slice(5)+d; while(m<1){m+=12;y--;} while(m>12){m-=12;y++;} return y+'/'+String(m).padStart(2,'0'); };
 function vHome(view){
   if(ROLE==='sec') return vHomeSec(view);
@@ -24,10 +24,26 @@ function vHome(view){
   const recent=CS.slice().sort((a,b)=>a.k<b.k?1:-1).slice(0,6);
   const U=UNIT==='toman'?10:1, unit=UNIT==='toman'?'تومان':'ریال', mil=n=>fa.format(Math.round((n||0)/U/1e6));
   const big=n=>{ const v=(n||0)/U, a=Math.abs(v); return a>=1e9?`${fa.format(+(v/1e9).toFixed(2))}<small>میلیارد ${unit}</small>`:a>=1e6?`${fa.format(+(v/1e6).toFixed(1))}<small>میلیون ${unit}</small>`:`${fa.format(Math.round(v))}<small>${unit}</small>`; };
+  // جدول امتیاز این ماه: سهم هر مشاور از قراردادهای همین ماه، و جمع سهم مشاوران هر مدیر
+  const thisM=live.filter(c=>c.mk===cm), cons=new Map(), mgrs=new Map();
+  thisM.forEach(c=>c.team.forEach(t=>{ const mg=String(t.mgr||'').trim(); let tsum=0;
+    t.list.forEach(x=>{ const k=mkey(x.name); const o=cons.get(k)||{name:x.name,mg,amt:0,cs:new Set()}; o.amt+=x.share||0; o.cs.add(c.k); cons.set(k,o); tsum+=x.share||0; });
+    if(mg){ const k=mkey(mg); const o=mgrs.get(k)||{name:mg,amt:0,cs:new Set(),ppl:new Set()}; o.amt+=tsum; o.cs.add(c.k); t.list.forEach(x=>o.ppl.add(mkey(x.name))); mgrs.set(k,o); } }));
+  const rank=m=>[...m.values()].sort((a,b)=>b.amt-a.amt||b.cs.size-a.cs.size);
+  const RM=rank(mgrs), RC=rank(cons), mname=MN[+cm.slice(5)-1];
+  const sb=(list,kind)=>{ const mx=Math.max(1,...list.map(x=>x.amt)), show=kind==='c'&&!HXALL?list.slice(0,5):list;
+    return show.map((x,i)=>`<div class="sb-r ${i<3?'m'+(i+1):''}"><span class="sb-n">${fa.format(i+1)}</span><span class="sb-m"><b>${esc(x.name)}</b><small>${fa.format(x.cs.size)} قرارداد${kind==='m'?' · '+fa.format(x.ppl.size)+' مشاور':x.mg?' · تیم '+esc(x.mg):''}</small><i><u style="width:${x.amt/mx*100}%"></u></i></span><span class="sb-v">${money(Math.round(x.amt))}</span></div>`).join('')
+      ||'<p class="hx-mut" style="padding:14px 0;text-align:center">هنوز قراردادی برای این ماه ثبت نشده</p>'; };
+  const SB=FULL?`<div class="sb-grid">
+    <section class="hx-blk sb"><div class="hx-bh"><h2>🏆 مدیران · ${mname}</h2><small>جمع سهم مشاوران تیم</small></div><div>${sb(RM,'m')}</div></section>
+    <section class="hx-blk sb"><div class="hx-bh"><h2>⭐ مشاورین · ${mname}</h2><small>سهم از قراردادهای این ماه</small></div><div>${sb(RC,'c')}</div>
+      ${RC.length>5?`<button class="sb-all" data-sball>${HXALL?'نمایش ۵ نفر اول':'نمایش همه‌ی '+fa.format(RC.length)+' مشاور'}</button>`:''}</section></div>`:'';
   const pname=HPER==='m'?'این ماه':HPER==='q'?'سه ماه اخیر':'دوازده ماه اخیر';
   view.innerHTML=`<div class="scr hx">
-  <div class="hx-hd"><div><h1>${hxHi()}</h1><p>${fa.format(CS.length)} قرارداد · ${fa.format(TX.length)} تراکنش</p></div>
-    <div class="hx-seg">${[['m','این ماه'],['q','سه ماه'],['y','امسال']].map(([k,l])=>`<button data-hp="${k}" class="${HPER===k?'on':''}">${l}</button>`).join('')}</div></div>
+  <div class="hx-hd"><div><h1>${hxHi()}</h1></div>
+</div>
+  ${SB}
+  <div class="hx-seg sb-seg">${[['m','این ماه'],['q','سه ماه'],['y','امسال']].map(([k,l])=>`<button data-hp="${k}" class="${HPER===k?'on':''}">${l}</button>`).join('')}</div>
   <div class="hx-kpis">
     <div class="hx-kpi"><span>کمیسیون کل · ${pname}</span><b>${big(tot)}</b>${dl(tot,ptot)}</div>
     <div class="hx-kpi"><span>سهم دفتر · ${pname}</span><b>${big(off)}</b>${dl(off,poff)}</div>
@@ -45,11 +61,12 @@ function vHome(view){
     <div class="hx-col">
       <section class="hx-blk"><div class="hx-bh"><h2>منتظر تأیید</h2>${CAN.review?'<button class="lnk" data-g="review">همه ›</button>':''}</div>
         <div>${P.length?P.slice(0,5).map(t=>`<div class="hx-row ap"><span class="n">${faD(t.seq)}</span><button class="m" data-id="${esc(t.id)}"><b>${esc(t.kind||'—')} · ${money(t.amt)}</b><small>${esc(t.k?cLab(cByK(t.k)):'دفتر کل')} · ${esc(t.from||'—')} ← ${esc(t.to||'—')}${t.by?' · ثبت: '+esc(t.by):''}</small></button>${CAN.review?`<span class="qa"><button class="y" data-ok="${esc(t.id)}" title="تأیید"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><button data-no="${esc(t.id)}" title="رد"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span>`:''}</div>`).join(''):'<p class="hx-mut" style="padding:16px;text-align:center">موردی برای تأیید نمانده ✓</p>'}</div></section>
-      <section class="hx-blk"><div class="hx-bh"><h2>عملکرد مدیران</h2><small>کمیسیون ${pname}</small></div>
-        <div class="hx-tm">${teams.map(t=>`<div><b>${esc(t.mg)}</b><small>${fa.format(t.n)} قرارداد · ${money(Math.round(t.tot))}</small><i><u style="width:${t.tot/tmx*100}%"></u></i></div>`).join('')||'<p class="hx-mut">در این دوره قراردادی نیست</p>'}</div></section>
+      ${FULL?'':`<section class="hx-blk"><div class="hx-bh"><h2>عملکرد مدیران</h2><small>کمیسیون ${pname}</small></div>
+        <div class="hx-tm">${teams.map(t=>`<div><b>${esc(t.mg)}</b><small>${fa.format(t.n)} قرارداد · ${money(Math.round(t.tot))}</small><i><u style="width:${t.tot/tmx*100}%"></u></i></div>`).join('')||'<p class="hx-mut">در این دوره قراردادی نیست</p>'}</div></section>`}
     </div>
   </div></div>`;
   view.querySelector('.scr').onclick=async e=>{
+    if(e.target.closest('[data-sball]')){ HXALL=!HXALL; return draw(); }
     const hp=e.target.closest('[data-hp]'); if(hp){ HPER=hp.dataset.hp; return draw(); }
     const hm=e.target.closest('[data-hm]'); if(hm) return go('contracts',{m:hm.dataset.hm});
     const ok=e.target.closest('[data-ok]'), no=e.target.closest('[data-no]');
