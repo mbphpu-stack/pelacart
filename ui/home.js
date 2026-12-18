@@ -26,16 +26,19 @@ function vHome(view){
   const big=n=>{ const v=(n||0)/U, a=Math.abs(v); return a>=1e9?`${fa.format(+(v/1e9).toFixed(2))}<small>میلیارد ${unit}</small>`:a>=1e6?`${fa.format(+(v/1e6).toFixed(1))}<small>میلیون ${unit}</small>`:`${fa.format(Math.round(v))}<small>${unit}</small>`; };
   // جدول امتیاز این ماه: سهم هر مشاور از قراردادهای همین ماه، و جمع سهم مشاوران هر مدیر
   const thisM=live.filter(c=>c.mk===cm), cons=new Map(), mgrs=new Map();
-  thisM.forEach(c=>c.team.forEach(t=>{ const mg=String(t.mgr||'').trim(); let tsum=0;
-    t.list.forEach(x=>{ const k=mkey(x.name); const o=cons.get(k)||{name:x.name,mg,amt:0,cs:new Set()}; o.amt+=x.share||0; o.cs.add(c.k); cons.set(k,o); tsum+=x.share||0; });
-    if(mg){ const k=mkey(mg); const o=mgrs.get(k)||{name:mg,amt:0,cs:new Set(),ppl:new Set()}; o.amt+=tsum; o.cs.add(c.k); t.list.forEach(x=>o.ppl.add(mkey(x.name))); mgrs.set(k,o); } }));
+  // سهم هر مدیر از هر قرارداد = نصف سود خالص ÷ تعداد مدیران همان قرارداد (همان فرمول صفحه‌ی قرارداد)
+  thisM.forEach(c=>{ const net=c.net!=null?c.net:c.total!=null?c.total-(c.code||0):null;
+    const ms=[...new Map(c.team.map(t=>String(t.mgr||'').trim()).filter(Boolean).map(m=>[mkey(m),m])).values()], each=net!=null&&ms.length?net/2/ms.length:0;
+    c.team.forEach(t=>t.list.forEach(x=>{ const k=mkey(x.name); const o=cons.get(k)||{name:x.name,mg:String(t.mgr||'').trim(),amt:0,cs:new Set()}; o.amt+=x.share||0; o.cs.add(c.k); cons.set(k,o); }));
+    ms.forEach(m=>{ const k=mkey(m); const o=mgrs.get(k)||{name:m,amt:0,cs:new Set(),ppl:new Set()}; o.amt+=each; o.cs.add(c.k);
+      c.team.filter(t=>mkey(t.mgr)===k).forEach(t=>t.list.forEach(x=>o.ppl.add(mkey(x.name)))); mgrs.set(k,o); }); });
   const rank=m=>[...m.values()].sort((a,b)=>b.amt-a.amt||b.cs.size-a.cs.size);
   const RM=rank(mgrs), RC=rank(cons), mname=MN[+cm.slice(5)-1];
   const sb=(list,kind)=>{ const mx=Math.max(1,...list.map(x=>x.amt)), show=kind==='c'&&!HXALL?list.slice(0,5):list;
-    return show.map((x,i)=>`<div class="sb-r ${i<3?'m'+(i+1):''}"><span class="sb-n">${fa.format(i+1)}</span><span class="sb-m"><b>${esc(x.name)}</b><small>${fa.format(x.cs.size)} قرارداد${kind==='m'?' · '+fa.format(x.ppl.size)+' مشاور':x.mg?' · تیم '+esc(x.mg):''}</small><i><u style="width:${x.amt/mx*100}%"></u></i></span><span class="sb-v">${money(Math.round(x.amt))}</span></div>`).join('')
+    return show.map((x,i)=>`<div class="sb-r ${i<3?'m'+(i+1):''}"><span class="sb-n">${fa.format(i+1)}</span><span class="sb-m"><b>${esc(x.name)}</b><small>${fa.format(x.cs.size)} قرارداد${kind==='m'?' · '+fa.format(x.ppl.size)+' مشاور فعال':x.mg?' · تیم '+esc(x.mg):''}</small><i><u style="width:${x.amt/mx*100}%"></u></i></span><span class="sb-v">${money(Math.round(x.amt))}</span></div>`).join('')
       ||'<p class="hx-mut" style="padding:14px 0;text-align:center">هنوز قراردادی برای این ماه ثبت نشده</p>'; };
   const SB=FULL?`<div class="sb-grid">
-    <section class="hx-blk sb"><div class="hx-bh"><h2>🏆 مدیران · ${mname}</h2><small>جمع سهم مشاوران تیم</small></div><div>${sb(RM,'m')}</div></section>
+    <section class="hx-blk sb"><div class="hx-bh"><h2>🏆 مدیران · ${mname}</h2><small>سهم مدیر: نصف سود خالص ÷ تعداد مدیران</small></div><div>${sb(RM,'m')}</div></section>
     <section class="hx-blk sb"><div class="hx-bh"><h2>⭐ مشاورین · ${mname}</h2><small>سهم از قراردادهای این ماه</small></div><div>${sb(RC,'c')}</div>
       ${RC.length>5?`<button class="sb-all" data-sball>${HXALL?'نمایش ۵ نفر اول':'نمایش همه‌ی '+fa.format(RC.length)+' مشاور'}</button>`:''}</section></div>`:'';
   const pname=HPER==='m'?'این ماه':HPER==='q'?'سه ماه اخیر':'دوازده ماه اخیر';
