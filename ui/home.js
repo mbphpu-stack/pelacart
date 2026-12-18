@@ -35,7 +35,7 @@ function vHome(view){
   const rank=m=>[...m.values()].sort((a,b)=>b.amt-a.amt||b.cs.size-a.cs.size);
   const RM=rank(mgrs), RC=rank(cons), mname=MN[+cm.slice(5)-1];
   const sb=(list,kind)=>{ const mx=Math.max(1,...list.map(x=>x.amt)), show=kind==='c'&&!HXALL?list.slice(0,5):list;
-    return show.map((x,i)=>`<div class="sb-r ${i<3?'m'+(i+1):''}"><span class="sb-n">${fa.format(i+1)}</span><span class="sb-m"><b>${esc(x.name)}</b><small>${fa.format(x.cs.size)} قرارداد${kind==='m'?' · '+fa.format(x.ppl.size)+' مشاور فعال':x.mg?' · تیم '+esc(x.mg):''}</small><i><u style="width:${x.amt/mx*100}%"></u></i></span><span class="sb-v">${money(Math.round(x.amt))}</span></div>`).join('')
+    return show.map((x,i)=>`<button class="sb-r ${i<3?'m'+(i+1):''}" data-sb${kind}="${esc(x.name)}"><span class="sb-n">${fa.format(i+1)}</span><span class="sb-m"><b>${esc(x.name)}</b><small>${fa.format(x.cs.size)} قرارداد${kind==='m'?' · '+fa.format(x.ppl.size)+' مشاور فعال':x.mg?' · '+esc(x.mg):''}</small></span><span class="sb-v">${money(Math.round(x.amt))}</span><i><u style="width:${x.amt/mx*100}%"></u></i></button>`).join('')
       ||'<p class="hx-mut" style="padding:14px 0;text-align:center">هنوز قراردادی برای این ماه ثبت نشده</p>'; };
   const SB=FULL?`<div class="sb-grid">
     <section class="hx-blk sb"><div class="hx-bh"><h2>🏆 مدیران · ${mname}</h2><small>سهم مدیر: نصف سود خالص ÷ تعداد مدیران</small></div><div>${sb(RM,'m')}</div></section>
@@ -69,6 +69,8 @@ function vHome(view){
     </div>
   </div></div>`;
   view.querySelector('.scr').onclick=async e=>{
+    const sm=e.target.closest('[data-sbm]'); if(sm) return go('mgr',{p:sm.dataset.sbm});
+    const sc=e.target.closest('[data-sbc]'); if(sc) return go('person',{p:sc.dataset.sbc});
     if(e.target.closest('[data-sball]')){ HXALL=!HXALL; return draw(); }
     const hp=e.target.closest('[data-hp]'); if(hp){ HPER=hp.dataset.hp; return draw(); }
     const hm=e.target.closest('[data-hm]'); if(hm) return go('contracts',{m:hm.dataset.hm});
@@ -152,3 +154,44 @@ function hxBind(view){ view.querySelector('.scr').onclick=e=>{
 (function(){ const b=document.querySelector('.top .ttl b'); if(!b) return;
   const t={admin:'مدیریت',acc:'حسابداری',manager:'مدیر',consultant:'مشاور',sec:'منشی'}[ROLE]; if(!t) return;
   const r=document.createElement('span'); r.className='rl'; r.textContent=t; b.prepend(r); })();
+
+// ---------- صفحه‌ی مدیر: قراردادهای تیم، سهم مدیر، مشاورین و تراکنش‌ها ----------
+function mgrStats(name){
+  const k=mkey(name), con=[], ppl=new Map(), txs=TX.filter(q=>[q.ben,q.from,q.to].some(v=>mkey(v)===k));
+  CS.forEach(c=>{ const ms=[...new Map(c.team.map(t=>String(t.mgr||'').trim()).filter(Boolean).map(m=>[mkey(m),m])).values()];
+    if(!ms.some(m=>mkey(m)===k)) return;
+    const net=c.net!=null?c.net:c.total!=null?c.total-(c.code||0):null, share=net!=null?net/2/ms.length:null;
+    const mine=c.team.filter(t=>mkey(t.mgr)===k), cs=mine.reduce((a,t)=>a+t.list.reduce((b,x)=>b+(x.share||0),0),0);
+    mine.forEach(t=>t.list.forEach(x=>{ const pk=mkey(x.name), o=ppl.get(pk)||{name:x.name,n:0,amt:0}; o.n++; o.amt+=x.share||0; ppl.set(pk,o); }));
+    con.push({c,share,cs,others:ms.length-1}); });
+  const live=con.filter(y=>y.c.st!==FSKH), share=live.reduce((a,y)=>a+(y.share||0),0), cs=live.reduce((a,y)=>a+y.cs,0);
+  const paid=txs.filter(q=>q.ok!==false&&!needRev(q)&&mkey(q.to)===k).reduce((a,q)=>a+(q.amt||0),0);
+  return {con,live,share,cs,paid,txs,ppl:[...ppl.values()].sort((a,b)=>b.amt-a.amt)};
+}
+function vMgr(view){
+  const name=V.p||'', S=mgrStats(name), b=V.b||'con', cm=todayJ().slice(0,7);
+  const thisM=S.live.filter(y=>y.c.mk===cm), mShare=thisM.reduce((a,y)=>a+(y.share||0),0);
+  const roster=(typeof rosterCons==='function'?rosterCons(name):[])||[];
+  const acc=ONSITE&&typeof acctOf==='function'&&acctOf(name,'manager');
+  view.innerHTML=`<div class="scr">
+    <div class="ch gh"><button class="ib" data-a="back" title="برگشت">›</button><div class="m"><b>${esc(name)}</b><small>مدیر · ${fa.format(roster.length||S.ppl.length)} مشاور در تیم${acc?' · 🔑 '+esc(acc.u):''}</small></div></div>
+    <div class="tiles">
+      <button class="tile" data-b="con"><b>${fa.format(S.live.length)}</b><span>قرارداد · ${fa.format(thisM.length)} در ${MN[+cm.slice(5)-1]}</span></button>
+      <div class="tile pos"><b>${money(Math.round(S.share))}</b><span>سهم مدیر از همه‌ی قراردادها</span></div>
+      <div class="tile"><b>${money(Math.round(mShare))}</b><span>سهم مدیر · ${MN[+cm.slice(5)-1]}</span></div>
+      <button class="tile" data-b="ppl"><b>${money(Math.round(S.cs))}</b><span>جمع سهم مشاوران تیم</span></button>
+    </div>
+    <div class="seg">${[['con','قراردادها',S.con.length],['ppl','مشاورین تیم',S.ppl.length],['tx','تراکنش‌ها',S.txs.length]].map(([k,l,n])=>`<button data-b="${k}" class="${b===k?'on':''}">${l} ${fa.format(n)}</button>`).join('')}</div>
+    <div class="blk fill pl" id="pl"><div class="rows"></div><div class="pg"></div></div>
+  </div>`;
+  if(b==='con') paged($('#pl'),'pm:'+name,S.con.slice().sort((a,b)=>b.c.row-a.c.row),y=>`<button class="row" data-n="${y.c.k}"><span class="n nm"><b>${fa.format(y.c.seq||0)}</b><i>${monShort(y.c.mk)}</i></span><span class="m"><b>${esc(parties(y.c))}</b><small>${esc(cLab(y.c))}${y.others?' · با '+fa.format(y.others)+' مدیر دیگر':''} · سهم مشاوران ${money(Math.round(y.cs))}</small></span><span class="e"><b>${y.share!=null?money(Math.round(y.share)):'—'}</b>${stChip(y.c.st)}</span></button>`,'این مدیر در هیچ قراردادی نیست');
+  else if(b==='ppl') paged($('#pl'),'pp:'+name,S.ppl,(x,i)=>`<button class="row" data-pn="${esc(x.name)}"><span class="n">${fa.format(i+1)}</span><span class="m"><b>${esc(x.name)}</b><small>${fa.format(x.n)} قرارداد</small></span><span class="e"><b>${money(Math.round(x.amt))}</b></span></button>`,'هنوز مشاوری از این تیم در قراردادها نیست');
+  else paged($('#pl'),'pt:'+name,S.txs.slice().sort((a,b)=>b.row-a.row),tRow,'تراکنشی با نام این مدیر ثبت نشده');
+  view.querySelector('.scr').onclick=e=>{
+    const a=e.target.closest('[data-a]'); if(a&&a.dataset.a==='back') return history.back();
+    const bb=e.target.closest('[data-b]'); if(bb){ V.b=bb.dataset.b; history.replaceState(V,'',''); return draw(); }
+    const pn=e.target.closest('[data-pn]'); if(pn) return go('person',{p:pn.dataset.pn,m:name});
+    const n=e.target.closest('[data-n]'); if(n) return go('contract',{n:n.dataset.n,b:'team'});
+    const t=e.target.closest('[data-id]'); if(t) return go('tx',{id:t.dataset.id});
+  };
+}

@@ -627,7 +627,7 @@ window.addEventListener('popstate',e=>{ if(W&&!confirmLeave()){ history.pushStat
 function confirmLeave(){ return !W.dirty()||confirm('تغییرهای ثبت‌نشده از بین بروند؟'); }
 window.addEventListener('beforeunload',e=>{ if(W&&W.dirty()){ e.preventDefault(); e.returnValue=''; } });
 $('#teamBtn').onclick=()=>go('team');
-function roleView(v){ return !({review:!CAN.review,team:!CAN.team,person:!CAN.team,ledger:!CAN.ledger,txs:!CAN.ledger,tx:!CAN.ledger,users:!CAN.users})[v]; }
+function roleView(v){ return !({review:!CAN.review,team:!CAN.team,person:!CAN.team,mgr:!CAN.team,ledger:!CAN.ledger,txs:!CAN.ledger,tx:!CAN.ledger,users:!CAN.users})[v]; }
 $('#backBtn').onclick=()=>{ if(W){ const x=document.querySelector('#view [data-w="x"]'); if(x) x.click(); return; } if(history.state&&history.length>1) history.back(); else go('home'); };
 $('#nav').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; if(b.dataset.v==='new') return newMenu(); go(b.dataset.v); });
 const MAINV=['home','contracts','ledger','review','team','users'];
@@ -641,7 +641,7 @@ function draw(){
   if(W){ W.render(); return; }
   if(!SH){ view.innerHTML=`<div class="scr"><div class="blk fill"><div class="empty">${$('#sync').classList.contains('err')?esc($('#sync').textContent)+'<br><br><button class="btn sm" onclick="load(true)">دوباره امتحان کن</button>':'در حال بارگذاری…'}</div></div></div>`; return; }
   if(!roleView(V.v)){ V={v:'home'}; }
-  ({users:vUsers,home:vHome,contracts:vContracts,contract:vContract,txs:vTxs,tx:vTx,review:vReview,team:vTeam,person:vPerson,ledger:vLedger}[V.v]||vHome)(view);
+  ({users:vUsers,home:vHome,contracts:vContracts,contract:vContract,txs:vTxs,tx:vTx,review:vReview,team:vTeam,person:vPerson,mgr:vMgr,ledger:vLedger}[V.v]||vHome)(view);
 }
 // ---------- فهرست صفحه‌بندی‌شده (بدون اسکرول) ----------
 const PAGED_SCROLL=true;   // همه‌ی لیست‌ها اسکرولی (false = صفحه‌بندی قدیمی)
