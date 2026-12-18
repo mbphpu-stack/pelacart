@@ -79,3 +79,6 @@ html[data-role=sec] #nav .fab{order:1}html[data-role=sec] #nav [data-v=contracts
 #ptr.ready{background:var(--text);color:var(--bg);border-color:transparent}
 #ptr.spin svg{animation:ptrs .75s linear infinite}
 @keyframes ptrs{to{transform:rotate(360deg)}}
+
+/* برچسب نقش کنار «پلاک» */
+.top .ttl .rl{font-size:11px;font-weight:700;line-height:1;padding:5px 9px 4px;border-radius:8px;background:var(--text);color:var(--bg);letter-spacing:0;display:inline-block;vertical-align:2px;margin-inline-end:7px}

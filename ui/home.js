@@ -4,7 +4,7 @@ const HX_FEM=new Set('فاطمه زهرا مریم زینب سارا مینا ن
 function hxTitle(n){ const f=String(n||'').trim().split(/\s+/)[0].replace(/ي/g,'ی').replace(/ك/g,'ک'); return HX_FEM.has(f)?'خانم':'آقای'; }
 function hxSlot(){ const h=new Date().getHours(); return h>=5&&h<11?'m':h<14?'n':h<18?'a':h<22?'e':'x'; }
 const HX_HI={m:'صبح بخیر',n:'ظهر بخیر',a:'عصر بخیر',e:'عصر بخیر',x:'شب بخیر'};
-function hxHi(){ return HX_HI[hxSlot()]+(MYNAME?` <span>${hxTitle(MYNAME)} ${esc(MYNAME)}</span>`:''); }
+function hxHi(){ const n=String(MYNAME||'').trim(); return HX_HI[hxSlot()]+(n?` <span>${/^(آقا|آقای|خانم|خانوم|دکتر|مهندس)\s/.test(n)?'':hxTitle(n)+' '}${esc(n)}</span>`:''); }
 // ---------- Pelacart: داشبورد خانه (ظاهر جدید، روی همان داده‌ها و منطق پنل) ----------
 let HPER='q';
 const mAdd=(mk,d)=>{ let y=+mk.slice(0,4), m=+mk.slice(5)+d; while(m<1){m+=12;y--;} while(m>12){m-=12;y++;} return y+'/'+String(m).padStart(2,'0'); };
@@ -26,7 +26,7 @@ function vHome(view){
   const big=n=>{ const v=(n||0)/U, a=Math.abs(v); return a>=1e9?`${fa.format(+(v/1e9).toFixed(2))}<small>میلیارد ${unit}</small>`:a>=1e6?`${fa.format(+(v/1e6).toFixed(1))}<small>میلیون ${unit}</small>`:`${fa.format(Math.round(v))}<small>${unit}</small>`; };
   const pname=HPER==='m'?'این ماه':HPER==='q'?'سه ماه اخیر':'دوازده ماه اخیر';
   view.innerHTML=`<div class="scr hx">
-  <div class="hx-hd"><div><h1>${hxHi()}</h1><p>${faD(todayJ())} · ${ROLES[ROLE]||''} · ${fa.format(CS.length)} قرارداد · ${fa.format(TX.length)} تراکنش</p></div>
+  <div class="hx-hd"><div><h1>${hxHi()}</h1><p>${fa.format(CS.length)} قرارداد · ${fa.format(TX.length)} تراکنش</p></div>
     <div class="hx-seg">${[['m','این ماه'],['q','سه ماه'],['y','امسال']].map(([k,l])=>`<button data-hp="${k}" class="${HPER===k?'on':''}">${l}</button>`).join('')}</div></div>
   <div class="hx-kpis">
     <div class="hx-kpi"><span>کمیسیون کل · ${pname}</span><b>${big(tot)}</b>${dl(tot,ptot)}</div>
@@ -61,7 +61,7 @@ function vHome(view){
 }
 
 // ---------- خانه‌ی منشی: ثبت قرارداد، بدون آمار مالی دفتر ----------
-function hxHead(){ return `<div class="hx-hd"><div><h1>${hxHi()}</h1><p>${faD(todayJ())} · ${ROLES[ROLE]||''}</p></div></div>`; }
+function hxHead(){ return `<div class="hx-hd"><div><h1>${hxHi()}</h1></div></div>`; }
 function vHomeSec(view){
   const cm=todayJ().slice(0,7), mine=CS.filter(c=>c.mk===cm), open=CS.filter(isOpen), inc=CS.filter(c=>issues(c).length);
   const recent=CS.slice().sort((a,b)=>a.k<b.k?1:-1).slice(0,8);
@@ -127,3 +127,8 @@ function hxBind(view){ view.querySelector('.scr').onclick=e=>{
     el.classList.remove('spin'); set(0,true); busy=false; };
   view.addEventListener('touchend',end); view.addEventListener('touchcancel',end);
 })();
+
+// ---------- سر صفحه: نوع نقش کاربر در یک برچسب، کنار «پلاک» ----------
+(function(){ const b=document.querySelector('.top .ttl b'); if(!b) return;
+  const t={admin:'مدیریت',acc:'حسابداری',manager:'مدیر',consultant:'مشاور',sec:'منشی'}[ROLE]; if(!t) return;
+  const r=document.createElement('span'); r.className='rl'; r.textContent=t; b.prepend(r); })();
