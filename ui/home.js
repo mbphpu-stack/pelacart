@@ -32,6 +32,12 @@ function vHome(view){
   view.innerHTML=`<div class="scr hx">
   <div class="hx-hd"><div><h1>${hxHi()}</h1></div>
 </div>
+  ${FULL?`<div class="qa4">
+    <button class="qa" data-qa="nc"><i><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M12 11v6M9 14h6"/></svg></i><b>ثبت قرارداد</b><small>قرارداد جدید</small></button>
+    <button class="qa" data-qa="nt"><i><svg viewBox="0 0 24 24"><path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg></i><b>ثبت تراکنش</b><small>دریافت، پرداخت، کسر</small></button>
+    <button class="qa hot" data-qa="rv"><i><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6zM8.5 12l2.5 2.5 4.5-5"/></svg></i><b>بررسی و تأیید</b><small>${P.length?fa.format(P.length)+' تراکنش منتظر':'موردی نمانده'}</small>${P.length?`<em>${fa.format(P.length)}</em>`:''}</button>
+    <button class="qa" data-qa="lg"><i><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11M9 8h6"/></svg></i><b>دفتر کل</b><small>حساب‌ها و مانده‌ها</small></button>
+  </div>`:''}
   ${SB}
   <div class="hx-seg sb-seg">${[['m','این ماه'],['q','سه ماه'],['y','امسال']].map(([k,l])=>`<button data-hp="${k}" class="${HPER===k?'on':''}">${l}</button>`).join('')}</div>
   <div class="hx-kpis">
@@ -58,6 +64,7 @@ function vHome(view){
   view.querySelector('.scr').onclick=async e=>{
     const sm=e.target.closest('[data-sbm]'); if(sm) return go('mgr',{p:sm.dataset.sbm});
     const sc=e.target.closest('[data-sbc]'); if(sc) return go('person',{p:sc.dataset.sbc});
+    const q=e.target.closest('[data-qa]'); if(q){ const k=q.dataset.qa; if(k==='nc') return startContract(); if(k==='nt') return startTx(); if(k==='rv') return go('review'); if(k==='lg') return go('ledger'); }
     const sx=e.target.closest('[data-sbx]'); if(sx) return go('ranks',{k:sx.dataset.sbx,mk:cm});
     const hp=e.target.closest('[data-hp]'); if(hp){ HPER=hp.dataset.hp; return draw(); }
     const hm=e.target.closest('[data-hm]'); if(hm) return go('contracts',{m:hm.dataset.hm});
