@@ -10,9 +10,9 @@ def R(a,b,cnt=1):
     global s
     n=s.count(a); assert n==cnt,(n,a[:80]); s=s.replace(a,b)
 
-# 1) داده: Google Sheets به‌جای سرور
+# 1) داده: همان داده‌ی آزمایشی سایت، داخل صفحه
 a=s.index("async function api(method,body,fresh){"); b=s.index("function setSync(cls,txt)")
-s=s[:a]+(H/'adapter.js').read_text()+s[b:]
+s=s[:a]+(H/'adapter_demo.js').read_text().replace('/*DEMO_DATA*/null',(H/'demo_data.json').read_text())+s[b:]
 # 2) کاربر از نشست ورود (در نسخه‌ی سایت از سرور می‌آید)
 R("const CSRF='{{CSRF}}', WHO='{{USER}}';",
   "const SESS=(()=>{ try{ return JSON.parse(sessionStorage.getItem('pelacart.s')||'null'); }catch(_){ return null; } })();\nconst CSRF='{{CSRF}}', WHO=SESS?SESS.u:'';")
@@ -21,7 +21,7 @@ R("const ROLE0='{{ROLE}}', ROLE=/^\\{\\{/.test(ROLE0)?'acc':ROLE0, MYNAME=/^\\{\
 # 3) خروج
 R('<a class="ib" href="?logout=1" title="خروج">','<a class="ib" href="#" id="logoutBtn" title="خروج">')
 # 4) سر صفحه: فونت، ظاهر جدید، وضعیت ورود
-R('<title>حسابداری پلاک</title>','<title>Pelacart.app</title>\n<meta name="claude:search" content="اپلیکیشن حسابداری مشاورین املاک پلاک (Pelacart): ورود، داشبورد مدیر کل با کمیسیون، سهم دفتر، تأیید تراکنش‌ها و عملکرد مدیران، و همه‌ی امکانات قراردادها، تراکنش‌ها، دفتر کل و مشاورین. داده‌ی بتا از Google Sheet. راست‌به‌چپ، سرمه‌ای و کرم.">')
+R('<title>حسابداری پلاک</title>','<title>Pelacart.app</title>\n<meta name="claude:search" content="اپلیکیشن حسابداری مشاورین املاک پلاک (Pelacart): ورود، داشبورد مدیر کل با کمیسیون، سهم دفتر، تأیید تراکنش‌ها و عملکرد مدیران، و همه‌ی امکانات قراردادها، تراکنش‌ها، دفتر کل و مشاورین. داده‌ی آزمایشی همان سایت. راست‌به‌چپ، سرمه‌ای و کرم.">')
 R('</head>','<style>\n'+(REPO/'ui/home.css').read_text()+'</style>\n<script>try{ if(sessionStorage.getItem("pelacart.s")) document.documentElement.classList.add("authed"); }catch(_){}</script>\n</head>')
 R('<div class="ttl"><b>حسابداری پلاک</b>','<div class="ttl"><b><span class="lf">مشاورین املاک </span>پلاک</b>')
 R('<body>\n<div id="app">','<body>\n'+(REPO/'ui/splash.html').read_text().replace('{{LOGO}}',logo).replace('/*GUARD*/',"if(!d.classList.contains('authed')){ s.remove(); return; }")+'\n<div id="app">')

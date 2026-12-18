@@ -599,7 +599,7 @@ function ingest(r){ readRoster(r.tabs.m); SH={c:canonC(r.tabs.c),t:r.tabs.t}; AT
 async function load(fresh){
   if(W) return;                                    // وسط ثبت/ویرایش، صفحه را عوض نکن
   setSync('load','در حال بارگذاری…');
-  try{ const r=await api('GET',null,fresh); if(r.ok&&r.tabs){ ingest(r); draw(); } else setSync('err',r.error||'خواندن شیت ناموفق بود'); }
+  try{ const r=await api('GET',null,fresh); if(r.ok&&r.tabs){ ingest(r); draw(); } else setSync('err',r.error||'خواندن اطلاعات ناموفق بود'); }
   catch(e){ setSync('err',e.login?'نشست تمام شده — دوباره وارد شوید':'ارتباط با سرور برقرار نشد'); if(!SH) draw(); }
 }
 async function change(q,msg){
@@ -609,8 +609,8 @@ async function change(q,msg){
     if(q.row!=null&&RAWC[q.row-1]) q.key=String(RAWC[q.row-1][1]==null?'':RAWC[q.row-1][1]); }
   if(BUSY) return false; BUSY=true; $('#busy').classList.add('on');
   try{ const r=await api('POST',q);
-    if(r.ok&&r.tabs){ ingest(r); toast(msg||'در شیت ذخیره شد ✓',true); return true; }
-    if(r.conflict){ toast('شیت در این فاصله تغییر کرده بود؛ نسخه‌ی تازه خوانده شد. دوباره امتحان کنید.',false); const x=await api('GET',null,true).catch(()=>null); if(x&&x.ok) ingest(x); return false; }
+    if(r.ok&&r.tabs){ ingest(r); toast(msg||'ذخیره شد ✓',true); return true; }
+    if(r.conflict){ toast('اطلاعات در این فاصله تغییر کرده بود؛ نسخه‌ی تازه خوانده شد. دوباره امتحان کنید.',false); const x=await api('GET',null,true).catch(()=>null); if(x&&x.ok) ingest(x); return false; }
     if(r.net){   // جواب Google نرسید، ولی ممکن است تغییر در شیت نشسته باشد: شیت را دوباره بخوان تا وضعیت واقعی دیده شود
       await new Promise(z=>setTimeout(z,1500)); const x=await api('GET',null,true).catch(()=>null); if(x&&x.ok){ ingest(x); if(!W) draw(); }
       toast('جواب Google دیر رسید؛ شیت دوباره خوانده شد. قبل از تکرار ببینید ثبت شده یا نه.',false); return false; }
