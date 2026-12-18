@@ -35,12 +35,14 @@ function vHome(view){
   const rank=m=>[...m.values()].sort((a,b)=>b.amt-a.amt||b.cs.size-a.cs.size);
   const RM=rank(mgrs), RC=rank(cons), mname=MN[+cm.slice(5)-1];
   const sb=(list,kind)=>{ const mx=Math.max(1,...list.map(x=>x.amt)), show=kind==='c'&&!HXALL?list.slice(0,5):list;
-    return show.map((x,i)=>`<button class="sb-r ${i<3?'m'+(i+1):''}" data-sb${kind}="${esc(x.name)}"><span class="sb-n">${fa.format(i+1)}</span><span class="sb-m"><b>${esc(x.name)}</b><small>${fa.format(x.cs.size)} قرارداد${kind==='m'?' · '+fa.format(x.ppl.size)+' مشاور فعال':x.mg?' · '+esc(x.mg):''}</small></span><span class="sb-v">${money(Math.round(x.amt))}</span><i><u style="width:${x.amt/mx*100}%"></u></i></button>`).join('')
-      ||'<p class="hx-mut" style="padding:14px 0;text-align:center">هنوز قراردادی برای این ماه ثبت نشده</p>'; };
+    return show.map((x,i)=>`<button class="sb-r ${i<3?'m'+(i+1):''}" style="--w:${Math.max(3,x.amt/mx*100).toFixed(1)}%" data-sb${kind}="${esc(x.name)}"><span class="sb-n">${fa.format(i+1)}</span><span class="sb-m"><b>${esc(x.name)}</b><small>${fa.format(x.cs.size)} قرارداد${kind==='c'&&x.mg?' · '+esc(x.mg):''}</small></span><span class="sb-v">${money(Math.round(x.amt))}</span></button>`).join('')
+      ||'<p class="hx-mut" style="padding:12px 0;text-align:center">هنوز قراردادی برای این ماه ثبت نشده</p>'; };
+  const IC_TR='<svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0V4zM8 6H5v1.5A3.5 3.5 0 0 0 8.5 11M16 6h3v1.5a3.5 3.5 0 0 1-3.5 3.5M12 13v4M8.5 20h7M10 17h4"/></svg>';
+  const IC_ST='<svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="5.5"/><path d="M12 6.6l.8 1.6 1.7.2-1.2 1.2.3 1.7-1.6-.8-1.6.8.3-1.7-1.2-1.2 1.7-.2zM8.6 13.4L7 21l5-2.6 5 2.6-1.6-7.6"/></svg>';
   const SB=FULL?`<div class="sb-grid">
-    <section class="hx-blk sb"><div class="hx-bh"><h2>🏆 مدیران · ${mname}</h2><small>سهم مدیر: نصف سود خالص ÷ تعداد مدیران</small></div><div>${sb(RM,'m')}</div></section>
-    <section class="hx-blk sb"><div class="hx-bh"><h2>⭐ مشاورین · ${mname}</h2><small>سهم از قراردادهای این ماه</small></div><div>${sb(RC,'c')}</div>
-      ${RC.length>5?`<button class="sb-all" data-sball>${HXALL?'نمایش ۵ نفر اول':'نمایش همه‌ی '+fa.format(RC.length)+' مشاور'}</button>`:''}</section></div>`:'';
+    <section class="hx-blk sb"><div class="sb-h"><i>${IC_TR}</i><h2>مدیران برتر ${mname}</h2></div><div class="sb-l">${sb(RM,'m')}</div></section>
+    <section class="hx-blk sb"><div class="sb-h"><i>${IC_ST}</i><h2>مشاورین برتر ${mname}</h2></div><div class="sb-l">${sb(RC,'c')}</div>
+      ${RC.length>5?`<button class="sb-all" data-sball>${HXALL?'نمایش ۵ نفر اول':'نمایش همه‌ی '+fa.format(RC.length)+' مشاور'}<svg viewBox="0 0 24 24"><path d="${HXALL?'M6 15l6-6 6 6':'M6 9l6 6 6-6'}"/></svg></button>`:''}</section></div>`:'';
   const pname=HPER==='m'?'این ماه':HPER==='q'?'سه ماه اخیر':'دوازده ماه اخیر';
   view.innerHTML=`<div class="scr hx">
   <div class="hx-hd"><div><h1>${hxHi()}</h1></div>
